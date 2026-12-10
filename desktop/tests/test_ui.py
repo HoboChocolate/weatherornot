@@ -294,7 +294,6 @@ class AlarmFlow(unittest.TestCase):
 
     def test_the_moon_badge_is_drawn_and_tracks_the_phase(self):
         from datetime import timezone
-        from core import moon
         art = self.screen.art
         shapes = {}
         for label, when in (
