@@ -11,6 +11,10 @@ alarm. Snow or ice: it gets you up early, and tells you why.
 > Idea: Ryan. Project direction: Randolph J Johnson.
 > Code written by Claude (Anthropic).
 
+![Four screens of Weather Or Not](docs/preview.svg)
+
+*Drawn from the app's own palette by `docs/preview.py`, not hand-maintained.*
+
 ## What's in it
 
 A full clock app, not just the alarm:
