@@ -1,0 +1,147 @@
+# How this gets built on three platforms
+
+Short answer to "can we do this?": **yes on all three, but the three are not
+equally hard, and the reason is platform alarm policy, not weather data.**
+
+Weather data is the easy part. The hard part is the same on every platform:
+*something has to wake up at 4am, decide, and move the alarm.*
+
+---
+
+## What's shared
+
+- **`RULES.md`** - the decision spec. One set of rules, three implementations.
+- **`desktop/core/decide.py`** - reference implementation, pure functions,
+  no network or GUI. Port target for Kotlin and Swift.
+- **`desktop/tests/test_decide.py`** - 20 cases. The Kotlin and Swift ports
+  should pass the same cases with the same sample data.
+- **Weather provider**: Open-Meteo (free, no key, worldwide, hourly snowfall
+  and snow depth). NWS is wired up as a US cross-check, also key-free.
+
+---
+
+## Linux desktop - done, working
+
+Python 3 + Tkinter, standard library only. The app stays running, checks the
+forecast two hours before the early alarm, re-checks every 20 minutes, and
+rings with a tone it generates itself.
+
+Two desktop-specific wrinkles already handled:
+
+- **The laptop sleeps.** A loop that asks "is it time yet?" every second sails
+  straight past an alarm the machine slept through. `SuspendWatcher` notices
+  the gap, and a 45-minute grace period means a late wake still rings.
+- **No audio player guaranteed.** It tries paplay, aplay, pw-play, ffplay,
+  mpv, then falls back to the toolkit bell.
+
+Still worth adding: a systemd user service so it survives a logout, and an
+`rtcwake` option so the laptop can wake *itself* to run the check.
+
+---
+
+## Android - straightforward, and it needs no server
+
+Android lets an app do the whole job on the phone:
+
+- `AlarmManager.setAlarmClock()` for the user-facing alarm - shows in the
+  status bar, survives Doze, and is the one alarm type Android treats as
+  genuinely user-critical.
+- `setExactAndAllowWhileIdle()` for the overnight weather check.
+- `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM` permission. Alarm clock apps are
+  an explicitly allowed use for `USE_EXACT_ALARM`, so no per-user prompt.
+- A foreground service while ringing, so the OS can't kill the alarm.
+- `BOOT_COMPLETED` receiver to reschedule after a restart.
+
+Plan: schedule the normal alarm immediately. At check time, wake, fetch the
+forecast, and if the rules fire, schedule a second earlier alarm and cancel it
+if a later re-check clears up. The normal alarm never depends on the network.
+
+Watch out for: aggressive OEM battery managers (Samsung, Xiaomi, OnePlus kill
+background work harder than stock Android). Standard answer is to ask the user
+once for a battery-optimisation exemption, and to say plainly in the UI that
+the app needs it to work.
+
+**Android can ship first, standalone, with no backend at all.**
+
+---
+
+## iOS - possible now, but it needs a small server
+
+This used to be a flat no. It changed with iOS 26.
+
+**AlarmKit** (iOS 26+, also iPadOS 26) gives third-party apps real alarms -
+Lock Screen, Dynamic Island, and crucially able to break through Focus modes
+and silent mode, which notification-based "alarm" apps never could. Before
+AlarmKit, a third-party alarm could be silenced by a Focus or fail after a
+restart, which is why nobody trusted them.
+
+The catch is the part we need. AlarmKit alarms are **scheduled in advance and
+owned by the system**. There is no public API that runs your app's code when
+an alarm fires, and no way to bring your app to the foreground at a scheduled
+time. So the app cannot wake itself at 4am to think.
+
+Background options, in order of reliability:
+
+1. **Silent push from our own server** - reliable, and the recommended route.
+   A small backend knows each user's location, alarm time and thresholds. At
+   check time it runs the same rules, and if they fire it sends a push. The
+   app wakes, schedules the early alarm through AlarmKit, done.
+2. **`BGTaskScheduler` background refresh** - no server needed, but iOS
+   decides when (or whether) it runs, based on how often the user opens the
+   app. Fine as a backstop. Not something to promise a user who has to be at
+   work at 7.
+
+So: **push primary, background refresh as a backstop, normal alarm always
+scheduled locally.** Worst case - server down, push missed, phone offline -
+the user wakes at their normal time. That is the right direction to fail.
+
+Other AlarmKit limits worth knowing before we design screens: alarm volume
+follows the system ringer and can't be overridden, and there's no API to use
+Apple's built-in alarm tones, so we ship our own sounds.
+
+---
+
+## The backend (only needed for iOS)
+
+Small, and it fits what's already running on Cloudflare:
+
+- **Cloudflare Workers** with a Cron Trigger, running every 15 minutes.
+- **D1** holding device tokens, coordinates, alarm times, thresholds.
+- Same rules as `RULES.md`, ported to TypeScript - a fourth implementation, so
+  the shared test cases matter.
+- APNs over HTTP/2 with token-based (JWT) auth.
+
+Privacy: it stores coarse coordinates and an alarm time. Round the coordinates
+to ~1 km before storing - nobody needs a street address to forecast snow, and
+a database of where people sleep and when they wake is not a thing to keep.
+
+---
+
+## Rough order of work
+
+| Phase | What | Needs |
+|-------|------|-------|
+| 0 | Linux desktop app, rules locked down and tested | done |
+| 1 | Android app, on-device checks, no server | Kotlin port of the rules |
+| 2 | Cloudflare Worker + D1 + APNs | TypeScript port of the rules |
+| 3 | iOS app on AlarmKit | Swift port, iOS 26 minimum |
+| 4 | Polish: multiple alarms, widgets, school-closure feeds | |
+
+## Costs, if it goes to the stores
+
+- Google Play: $25, one time.
+- Apple Developer Program: $99/year - and iOS can't be built or signed without
+  a Mac.
+- Open-Meteo: free for non-commercial use; a paid tier if this ever gets real
+  traffic. NWS is free with no commercial restriction but US-only, which is a
+  reasonable fallback for a snow app aimed at the northern US.
+
+## Open questions for Ryan
+
+1. One alarm or several (weekday vs weekend)?
+2. Should school or road closures feed in, not just snowfall? Montana DOT and
+   many districts publish feeds.
+3. If it snows hard *during* the morning after you're already up, do you want a
+   heads-up, or is the alarm the whole product?
+4. Should a second person in the house get the same early alarm - partner,
+   older kid who drives?
