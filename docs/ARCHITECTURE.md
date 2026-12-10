@@ -11,10 +11,21 @@ Weather data is the easy part. The hard part is the same on every platform:
 ## What's shared
 
 - **`RULES.md`** - the decision spec. One set of rules, three implementations.
-- **`desktop/core/decide.py`** - reference implementation, pure functions,
-  no network or GUI. Port target for Kotlin and Swift.
-- **`desktop/tests/test_decide.py`** - 20 cases. The Kotlin and Swift ports
-  should pass the same cases with the same sample data.
+- **`desktop/core/decide.py`** - reference implementation of the snow rules,
+  pure functions, no network or GUI. Port target for Kotlin and Swift.
+- **`desktop/core/engine.py`** - which alarm rings when, when to check the
+  forecast, snooze and grace-period handling. Also pure: every method takes
+  `now`, so it ports without touching platform clocks.
+- **`desktop/core/alarms.py`**, **`timers.py`**, **`worldclock.py`** - the
+  rest of the clock app's logic, same deal.
+- **`desktop/tests/`** - 148 tests. The Kotlin and Swift ports should pass
+  the same decision and scheduling cases with the same sample data; they are
+  the real specification of behaviour.
+- **The screen layout.** The desktop window is phone-shaped and uses phone
+  controls on purpose: five screens in a bottom tab bar (Alarm, Timer,
+  Stopwatch, World, Settings), the same alarm list and editor, the same
+  calendar, the same light and dark palettes in `ui/theme.py`. The mobile
+  builds should keep the arrangement and swap Tk canvases for native views.
 - **Weather provider**: Open-Meteo (free, no key, worldwide, hourly snowfall
   and snow depth). NWS is wired up as a US cross-check, also key-free.
 
@@ -22,20 +33,27 @@ Weather data is the easy part. The hard part is the same on every platform:
 
 ## Linux desktop - done, working
 
-Python 3 + Tkinter, standard library only. The app stays running, checks the
-forecast two hours before the early alarm, re-checks every 20 minutes, and
-rings with a tone it generates itself.
+Python 3 + Tkinter, standard library only. Full clock app: alarms, timer,
+stopwatch, world clock, light and dark themes, animated weather art. Checks
+the forecast two hours before the earliest snow-aware alarm, re-checks every
+20 minutes, and rings with a tone it generates itself.
 
-Two desktop-specific wrinkles already handled:
+Four desktop-specific wrinkles, all handled:
 
 - **The laptop sleeps.** A loop that asks "is it time yet?" every second sails
   straight past an alarm the machine slept through. `SuspendWatcher` notices
-  the gap, and a 45-minute grace period means a late wake still rings.
+  the gap, and a 45-minute grace period means a late wake still rings - after
+  that it keeps quiet and lets the normal alarm do its job.
+- **Logout kills a windowed app.** `--daemon` runs the same engine with no
+  GUI, installed as a systemd user service. The app and the daemon share one
+  settings file and watch its mtime, so they stay in step without talking.
+- **A closed lid runs nothing.** `rtcwake` can arm the hardware clock so the
+  machine wakes itself in time to check; see `service/README.md`.
 - **No audio player guaranteed.** It tries paplay, aplay, pw-play, ffplay,
-  mpv, then falls back to the toolkit bell.
+  mpv, afplay, then falls back to the toolkit bell.
 
-Still worth adding: a systemd user service so it survives a logout, and an
-`rtcwake` option so the laptop can wake *itself* to run the check.
+The one thing the daemon can't do is snooze - there's no window to tap, so it
+rings for three minutes and stops.
 
 ---
 
@@ -121,11 +139,15 @@ a database of where people sleep and when they wake is not a thing to keep.
 
 | Phase | What | Needs |
 |-------|------|-------|
-| 0 | Linux desktop app, rules locked down and tested | done |
-| 1 | Android app, on-device checks, no server | Kotlin port of the rules |
+| 0 | Linux desktop app: clock app, rules locked down, 148 tests | done |
+| 1 | Android app, on-device checks, no server | Kotlin port of `core/` |
 | 2 | Cloudflare Worker + D1 + APNs | TypeScript port of the rules |
 | 3 | iOS app on AlarmKit | Swift port, iOS 26 minimum |
-| 4 | Polish: multiple alarms, widgets, school-closure feeds | |
+| 4 | Polish: widgets, school-closure feeds, shared household alarms | |
+
+Phase 1 is now mostly a translation job. `core/` has no GUI and no platform
+calls in it, the screens are already laid out for a phone, and the tests say
+what correct behaviour is.
 
 ## Costs, if it goes to the stores
 

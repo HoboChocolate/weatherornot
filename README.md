@@ -1,15 +1,35 @@
 # Weather Or Not
 
-An alarm clock that wakes you earlier **only if it snowed or iced over
+A clock app whose alarm **wakes you earlier only if it snowed or iced over
 overnight** — so you get the extra time to clear the car and bundle the kids,
-and you don't lose the sleep on the mornings you don't need it.
+and you keep the sleep on the mornings you don't need it.
 
-Set your normal wake-up time once. Every night the app checks the overnight
+Set your normal wake-up time once. Every night it checks the overnight
 forecast for where you are. Clear night: it stays quiet until your normal
 alarm. Snow or ice: it gets you up early, and tells you why.
 
 > Idea: Ryan. Project direction: Randolph J Johnson.
 > Code written by Claude (Anthropic).
+
+## What's in it
+
+A full clock app, not just the alarm:
+
+- **Alarms** — as many as you like, each with weekday repeats *and* one-off
+  dates picked off a calendar. Per-alarm snooze, and a per-alarm switch for
+  whether the snow rule applies at all.
+- **Timer** — countdown with presets, pause, and +1 min.
+- **Stopwatch** — laps, with the fastest and slowest marked.
+- **World clock** — any city, with daylight saving handled by the system
+  tz database rather than hard-coded offsets.
+- **Light and dark themes**, following the desktop's own setting by default.
+- **A live weather picture** at the bottom of the alarm screen — sun, moon,
+  cloud, rain, falling snow, freezing rain — drawn in code, no image files.
+
+The window is deliberately phone-shaped, with phone controls: toggle
+switches, sliders, segmented pills, a bottom tab bar. That's on purpose —
+it's the blueprint for the Android and iOS builds, so those are a
+translation rather than a fresh design.
 
 ## Status
 
@@ -19,9 +39,9 @@ alarm. Snow or ice: it gets you up early, and tells you why.
 | Android | planned — see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | iOS | planned — needs iOS 26 (AlarmKit) plus a small push server |
 
-## The desktop app
+## Running it
 
-No dependencies beyond Python 3 and Tk. No API key. No account.
+Python 3 and Tk. No dependencies, no API key, no account.
 
 ```bash
 git clone https://github.com/HoboChocolate/weatherornot.git
@@ -35,66 +55,101 @@ If Tk is missing on Linux Mint or Ubuntu:
 sudo apt install python3-tk
 ```
 
-### Try it without waiting until morning
+### Keeping it running
 
 ```bash
-./weatherornot.py --check-now   # ask the forecast once and print the verdict
-./weatherornot.py --selftest    # run the 20 decision tests, no network needed
+cd weatherornot/service
+./install.sh
+```
+
+That autostarts the app at login *and* installs a systemd user service
+running a headless alarm daemon — because a windowed app dies with the X
+session at logout, and an alarm that quietly disappeared is worse than no
+alarm. The app and the daemon share one settings file and watch it for
+changes, so alarms you set in the window are picked up within a second.
+
+See [service/README.md](service/README.md) for the daemon, surviving
+logout, and using `rtcwake` so a sleeping laptop wakes itself up in time to
+check the weather.
+
+### Without waiting until morning
+
+```bash
+./weatherornot.py --check-now   # real forecast, full verdict, what would ring
+./weatherornot.py --alarms      # every alarm and when it next goes off
+./weatherornot.py --selftest    # 148 tests, no network needed
+./weatherornot.py --daemon      # headless mode, straight to the terminal
 ./weatherornot.py --config      # where settings and the decision log live
 ```
 
 `--check-now` is the quickest way to see whether it's reading your weather
-correctly. It prints the overnight window it judged, every rule that fired,
-and the raw numbers behind the decision.
-
-### Settings
-
-Everything is in the app's two tabs, and saved to
-`~/.config/weatherornot/config.json`:
-
-- **Normal wake-up time** and how many minutes earlier a snow day should be
-- **Days** the alarm is armed for
-- **Location**, by name — type "Billings" and hit Look up
-- **How much new snow counts** (default 0.4 in)
-- Whether ice alone is enough (default yes — ice is worse than snow)
-- Whether heavier weather buys more time (up to 20 extra minutes)
-- What to do if the forecast can't be reached (default: normal alarm)
+correctly. It prints current conditions, the overnight window it judged,
+every rule that fired, and which alarms that would move.
 
 Every decision is appended to `~/.config/weatherornot/decisions.log` as one
 line of JSON, so if it wakes you at 5:40 you can see exactly what it saw.
 
 ## How it decides
 
-The rules live in [RULES.md](RULES.md) in plain English, and in
+The rules are in [RULES.md](RULES.md) in plain English, and in
 `desktop/core/decide.py` as the reference implementation. In short: new snow
 over a threshold, any freezing rain, snow on the ground getting deeper, or
-measurable precipitation at or below freezing. Cold alone doesn't count. Rain
-above freezing doesn't count. Snow that fell yesterday afternoon doesn't count.
+measurable precipitation at or below freezing. Heavier weather buys more
+lead time. Cold alone doesn't count. Rain above freezing doesn't count. Snow
+that fell yesterday afternoon doesn't count.
 
-The normal alarm is never at the mercy of the network — the overnight check can
-only *add* an earlier alarm, never remove the one you set.
+Two things the design insists on:
+
+- **The normal alarm never depends on the network.** The overnight check can
+  only *add* an earlier alarm, never remove the one you set. A failed
+  forecast keeps your normal time (there's a setting to flip that).
+- **An alarm an hour late is worse than none.** If the machine slept through
+  the early alarm, it still rings inside a 45-minute grace period and then
+  keeps quiet, leaving the normal alarm to do its job.
 
 ## Layout
 
 ```
-RULES.md                  the decision spec — the real source of truth
+RULES.md                  the decision spec - the real source of truth
 docs/ARCHITECTURE.md      the mobile plan, and why iOS is the hard one
+service/                  systemd daemon, autostart, rtcwake notes
 desktop/
-  weatherornot.py         the app, and the --check-now / --selftest commands
-  core/decide.py          the rules. Pure functions, no I/O. Port this.
-  core/weather.py         Open-Meteo and NWS clients, with unit normalisation
-  core/scheduler.py       alarm timing, and spotting a laptop that slept
-  core/alarmsound.py      generates its own alarm tone, finds a player
-  core/config.py          settings in ~/.config/weatherornot/
-  tests/test_decide.py    20 tests, no network
+  weatherornot.py         entry point and the command-line modes
+  core/                   no GUI anywhere in here, all of it tested
+    decide.py             the snow rules. Pure functions. Port this first.
+    engine.py             which alarm rings when, and when to check
+    alarms.py             alarms, repeats, calendar dates
+    timers.py             countdown and stopwatch, on a monotonic clock
+    worldclock.py         cities and time zones
+    weather.py            Open-Meteo and NWS clients, unit normalisation
+    alarmsound.py         generates its own tone, finds a player
+    config.py             settings, with migration from the old format
+  ui/
+    theme.py              light and dark palettes, contrast-checked
+    widgets.py            the phone-style controls, drawn on canvases
+    icons.py              every icon, drawn in code
+    weatherart.py         the animated weather scene
+    screens.py            the five screens
+    app.py                the phone shell and the clock
+  tests/                  148 tests, including the whole UI headlessly
 ```
+
+### About those UI tests
+
+Tk needs a display, and there isn't always one. `tests/faketk.py` stands in
+for tkinter: it draws nothing, but it records every canvas item, runs every
+event handler and queues every `after` callback. That's enough to build the
+whole app, tap its buttons, switch themes, fire an alarm and snooze it —
+which catches the bugs that would otherwise only turn up on a real machine
+at six in the morning.
 
 ## Weather data
 
 Default is [Open-Meteo](https://open-meteo.com/) — free, no key, worldwide,
-and it reports hourly snowfall and snow depth rather than just a text summary.
-The US [National Weather Service](https://www.weather.gov/documentation/services-web-api)
-is also wired up as a key-free cross-check.
+and it reports hourly snowfall and snow depth rather than just a text
+summary. The US [National Weather
+Service](https://www.weather.gov/documentation/services-web-api) is also
+wired up as a key-free cross-check.
 
 ## Licence
 

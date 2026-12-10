@@ -13,6 +13,13 @@ car and getting the kids out will take longer than usual?
 
 If yes, ring early. If no, stay quiet until the normal alarm.
 
+One forecast serves every alarm. The weather doesn't differ between a 6:30
+and a 7:00 alarm, so the window runs from the evening before to the earliest
+moment any snow-aware alarm could possibly ring, and the same answer is
+applied to all of them. Each alarm has its own switch for whether the rule
+applies at all - a gym alarm can stay at 5:00 whatever the sky is doing -
+and its own lead time.
+
 ## What counts
 
 Any one of these is enough to ring early:

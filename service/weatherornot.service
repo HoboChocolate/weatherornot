@@ -1,0 +1,28 @@
+# Weather Or Not - headless alarm daemon (systemd user service)
+#
+# Installed by service/install.sh, which fills in the real path.
+# Runs `weatherornot.py --daemon`: no window, just the forecast check and
+# the alarm. A windowed app dies with the X session at logout; this does
+# not, so an alarm set tonight still rings tomorrow morning.
+
+[Unit]
+Description=Weather Or Not - snow-aware alarm daemon
+Documentation=https://github.com/HoboChocolate/weatherornot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=__PYTHON__ __APP__ --daemon
+Restart=always
+RestartSec=10
+# An alarm clock that quietly died is worse than no alarm clock, so let it
+# keep restarting rather than giving up after the usual burst limit.
+StartLimitIntervalSec=0
+# Enough to play a sound and parse a forecast, not enough to run away with
+# the machine if something goes wrong.
+MemoryMax=256M
+Nice=-5
+
+[Install]
+WantedBy=default.target

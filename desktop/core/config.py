@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict, dataclass, field, fields
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
+
+from .alarms import AlarmList
+from .worldclock import DEFAULT_CLOCKS
 
 APP_NAME = "weatherornot"
+SCHEMA_VERSION = 2
 
 
 def config_dir() -> str:
@@ -27,38 +31,84 @@ def log_path() -> str:
 
 @dataclass
 class Settings:
-    # --- the alarm ---------------------------------------------------------
-    normal_alarm: str = "06:30"       # 24h HH:MM - when you'd get up anyway
-    early_offset_minutes: int = 30    # how much earlier on a snow day
-    days: list = field(default_factory=lambda: [0, 1, 2, 3, 4])  # Mon-Fri
-    enabled: bool = True
+    schema: int = SCHEMA_VERSION
 
     # --- where you are -----------------------------------------------------
     location_label: str = "Billings, Montana"
     latitude: float = 45.7833
     longitude: float = -108.5007
 
+    # --- the alarms (list of dicts; see core.alarms.Alarm) ------------------
+    alarms: List[Dict] = field(default_factory=lambda: AlarmList.default().to_list())
+
     # --- when to look ------------------------------------------------------
-    # Start of the overnight window, as an hour of the previous evening.
-    window_start_hour: int = 20        # 8pm
-    # Check this many minutes before the early alarm, then re-check until it.
+    window_start_hour: int = 20        # 8pm the evening before
     check_lead_minutes: int = 120
     recheck_every_minutes: int = 20
 
-    # --- thresholds --------------------------------------------------------
+    # --- snow thresholds ---------------------------------------------------
     snow_threshold_inches: float = 0.4
     ice_triggers_alone: bool = True
     scale_with_severity: bool = True
     wake_early_on_data_failure: bool = False
 
+    # --- look and feel -----------------------------------------------------
+    theme: str = "system"              # system | light | dark
+    twenty_four_hour: bool = False
+    units: str = "imperial"            # imperial | metric
+    animate_weather: bool = True
+
+    # --- clock app ---------------------------------------------------------
+    world_clocks: List[str] = field(default_factory=lambda: list(DEFAULT_CLOCKS))
+    last_timer_seconds: int = 300
+    timer_sound: str = "chime"
+
     # --- misc --------------------------------------------------------------
     provider: str = "open-meteo"
-    units: str = "imperial"           # imperial | metric (display only)
-    snooze_minutes: int = 9
-    missed_alarm_grace_minutes: int = 45  # still ring after a laptop suspend
+    missed_alarm_grace_minutes: int = 45
+    volume: float = 0.6
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2, sort_keys=True)
+
+    # -- convenience -------------------------------------------------------
+    def alarm_list(self) -> AlarmList:
+        return AlarmList.from_list(self.alarms)
+
+    def store_alarms(self, alarm_list: AlarmList) -> None:
+        self.alarms = alarm_list.to_list()
+
+
+def _migrate(raw: Dict[str, Any]) -> Dict[str, Any]:
+    """Bring a version 1 config (single alarm) up to the current shape."""
+    if raw.get("schema", 1) >= 2 or "alarms" in raw:
+        return raw
+
+    from .alarms import Alarm
+
+    hour, minute = 6, 30
+    try:
+        parts = str(raw.get("normal_alarm", "06:30")).split(":")
+        hour, minute = int(parts[0]), int(parts[1])
+    except (ValueError, IndexError):
+        pass
+
+    migrated = Alarm(
+        label="Work",
+        hour=hour,
+        minute=minute,
+        days=list(raw.get("days", [0, 1, 2, 3, 4])),
+        enabled=bool(raw.get("enabled", True)),
+        snow_aware=True,
+        early_offset_minutes=int(raw.get("early_offset_minutes", 30)),
+        snooze_minutes=int(raw.get("snooze_minutes", 9)),
+    )
+    raw = dict(raw)
+    raw["alarms"] = [migrated.to_dict()]
+    raw["schema"] = SCHEMA_VERSION
+    for gone in ("normal_alarm", "early_offset_minutes", "days", "enabled", "snooze_minutes"):
+        raw.pop(gone, None)
+    return raw
 
 
 def load() -> Settings:
@@ -70,13 +120,23 @@ def load() -> Settings:
             raw: Dict[str, Any] = json.load(handle)
     except (OSError, json.JSONDecodeError):
         return Settings()
+    if not isinstance(raw, dict):
+        return Settings()
 
+    raw = _migrate(raw)
     known = {f.name for f in fields(Settings)}
     clean = {key: value for key, value in raw.items() if key in known}
     try:
-        return Settings(**clean)
+        settings = Settings(**clean)
     except TypeError:
         return Settings()
+
+    # An empty alarm list would leave the app with nothing to do.
+    if not settings.alarms:
+        settings.alarms = AlarmList.default().to_list()
+    if settings.theme not in ("system", "light", "dark"):
+        settings.theme = "system"
+    return settings
 
 
 def save(settings: Settings) -> Optional[str]:

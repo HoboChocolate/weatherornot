@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Weather Or Not
+GenericName=Alarm Clock
+Comment=An alarm clock that wakes you earlier only when it snowed
+Exec=__PYTHON__ __APP__
+Icon=alarm-clock
+Terminal=false
+Categories=Utility;Clock;
+X-GNOME-Autostart-enabled=true

@@ -17,6 +17,7 @@ import socket
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import List, Optional, Tuple
 
@@ -276,3 +277,157 @@ def get_provider(name: str):
         return PROVIDERS[name]()
     except KeyError:
         raise WeatherError("Unknown weather provider: %s" % name)
+
+
+# --------------------------------------------------------------------------
+# Current conditions - for the little weather picture at the bottom
+# --------------------------------------------------------------------------
+
+WMO_TEXT = {
+    0: "Clear", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Fog", 48: "Freezing fog",
+    51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+    56: "Freezing drizzle", 57: "Freezing drizzle",
+    61: "Light rain", 63: "Rain", 65: "Heavy rain",
+    66: "Freezing rain", 67: "Freezing rain",
+    71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
+    80: "Light showers", 81: "Showers", 82: "Heavy showers",
+    85: "Snow showers", 86: "Heavy snow showers",
+    95: "Thunderstorm", 96: "Thunderstorm with hail",
+    99: "Thunderstorm with hail",
+}
+
+# Which picture to draw. The art is procedural, so these are shapes, not files.
+WMO_ART = {
+    "clear": (0, 1),
+    "partly": (2,),
+    "cloudy": (3,),
+    "fog": (45, 48),
+    "drizzle": (51, 53, 55),
+    "rain": (61, 63, 65, 80, 81, 82),
+    "ice": (56, 57, 66, 67),
+    "snow": (71, 73, 75, 77, 85, 86),
+    "thunder": (95, 96, 99),
+}
+_ART_BY_CODE = {code: art for art, codes in WMO_ART.items() for code in codes}
+
+
+@dataclass
+class Conditions:
+    """What it's doing outside right now."""
+
+    temperature_c: Optional[float] = None
+    feels_like_c: Optional[float] = None
+    wind_kph: Optional[float] = None
+    precipitation_mm: Optional[float] = None
+    snowfall_cm: Optional[float] = None
+    weather_code: Optional[int] = None
+    is_day: bool = True
+    observed_at: Optional[datetime] = None
+    error: Optional[str] = None
+
+    @property
+    def ok(self) -> bool:
+        return self.error is None and self.temperature_c is not None
+
+    @property
+    def art(self) -> str:
+        """Which picture to draw: clear, partly, cloudy, fog, rain, snow, ice..."""
+        if self.weather_code is None:
+            return "unknown"
+        return _ART_BY_CODE.get(int(self.weather_code), "cloudy")
+
+    @property
+    def description(self) -> str:
+        if self.error:
+            return "Weather unavailable"
+        if self.weather_code is None:
+            return "Unknown"
+        return WMO_TEXT.get(int(self.weather_code), "Unsettled")
+
+    def temperature_text(self, units: str = "imperial") -> str:
+        if self.temperature_c is None:
+            return "--"
+        if units == "metric":
+            return "%.0f°" % self.temperature_c
+        return "%.0f°" % (self.temperature_c * 9.0 / 5.0 + 32.0)
+
+    def feels_like_text(self, units: str = "imperial") -> str:
+        if self.feels_like_c is None:
+            return ""
+        if units == "metric":
+            return "feels %.0f°C" % self.feels_like_c
+        return "feels %.0f°F" % (self.feels_like_c * 9.0 / 5.0 + 32.0)
+
+    def wind_text(self, units: str = "imperial") -> str:
+        if self.wind_kph is None:
+            return ""
+        if units == "metric":
+            return "%.0f km/h" % self.wind_kph
+        return "%.0f mph" % (self.wind_kph * 0.621371)
+
+
+CURRENT_FIELDS = (
+    "temperature_2m",
+    "apparent_temperature",
+    "weather_code",
+    "wind_speed_10m",
+    "precipitation",
+    "snowfall",
+    "is_day",
+)
+
+
+def fetch_conditions(latitude: float, longitude: float,
+                     timeout: float = 12.0) -> Conditions:
+    """Current conditions from Open-Meteo. Never raises - check ``.ok``."""
+    params = {
+        "latitude": "%.4f" % latitude,
+        "longitude": "%.4f" % longitude,
+        "current": ",".join(CURRENT_FIELDS),
+        "timezone": "auto",
+    }
+    url = OpenMeteoProvider.BASE + "?" + urllib.parse.urlencode(params)
+    try:
+        payload = _get_json(url, timeout=timeout)
+    except WeatherError as exc:
+        return Conditions(error=str(exc))
+    except Exception as exc:
+        return Conditions(error="Unexpected problem: %s" % exc)
+
+    current = payload.get("current") or {}
+    units = payload.get("current_units") or {}
+    if not current:
+        return Conditions(error="No current conditions in the response")
+
+    code = current.get("weather_code")
+    is_day = current.get("is_day")
+    return Conditions(
+        temperature_c=_to_celsius(current.get("temperature_2m"),
+                                  units.get("temperature_2m", "")),
+        feels_like_c=_to_celsius(current.get("apparent_temperature"),
+                                 units.get("apparent_temperature", "")),
+        wind_kph=_to_kph(current.get("wind_speed_10m"),
+                         units.get("wind_speed_10m", "")),
+        precipitation_mm=_to_mm(current.get("precipitation"),
+                                units.get("precipitation", "")),
+        snowfall_cm=_to_cm(current.get("snowfall"), units.get("snowfall", "")),
+        weather_code=int(code) if code is not None else None,
+        is_day=bool(is_day) if is_day is not None else True,
+        observed_at=_parse_iso(current.get("time", "")) or datetime.now(),
+    )
+
+
+def _to_kph(value: Optional[float], unit: str) -> Optional[float]:
+    if value is None:
+        return None
+    unit = (unit or "").strip().lower()
+    if unit in ("km/h", "kmh", "kph"):
+        return value
+    if unit in ("m/s", "ms"):
+        return value * 3.6
+    if unit in ("mph",):
+        return value / 0.621371
+    if unit in ("kn", "kt", "knots"):
+        return value * 1.852
+    return value

@@ -82,7 +82,13 @@ def find_player() -> Optional[tuple]:
 
 
 class Alarm:
-    """Plays the alarm on a loop until stopped. Safe to start twice."""
+    """Plays the alarm on a loop until stopped. Safe to start and stop fast.
+
+    ``ringing`` tracks an explicit flag rather than whether the worker thread
+    happens to still be alive: a thread that is winding down must not stop
+    the next alarm from starting, which is exactly what happens when an
+    alarm is snoozed and comes straight back.
+    """
 
     def __init__(self, volume: float = 0.6):
         self.volume = volume
@@ -90,37 +96,51 @@ class Alarm:
         self._thread: Optional[threading.Thread] = None
         self._wav: Optional[str] = None
         self._process: Optional[subprocess.Popen] = None
-        self._fallback_bell = None  # set by the GUI so there's always *some* noise
+        self._active = False
+        self._fallback_bell = None  # set by the GUI so there is always a noise
 
     @property
     def ringing(self) -> bool:
-        return self._thread is not None and self._thread.is_alive()
+        return self._active
 
     def set_fallback_bell(self, callback) -> None:
         self._fallback_bell = callback
 
     def start(self) -> None:
-        if self.ringing:
+        if self._active:
             return
+        # Make sure a previous run is fully finished before starting again.
+        self.stop()
+        self._active = True
         self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name="alarm", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="alarm",
+                                        daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
+        self._active = False
         self._stop.set()
+
         process = self._process
-        if process and process.poll() is None:
+        self._process = None
+        if process is not None and process.poll() is None:
             try:
                 process.terminate()
             except OSError:
                 pass
-        self._process = None
-        if self._wav and os.path.exists(self._wav):
+
+        thread = self._thread
+        self._thread = None
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=1.0)
+
+        wav = self._wav
+        self._wav = None
+        if wav and os.path.exists(wav):
             try:
-                os.unlink(self._wav)
+                os.unlink(wav)
             except OSError:
                 pass
-        self._wav = None
 
     def _run(self) -> None:
         player = find_player()
@@ -130,21 +150,23 @@ class Alarm:
 
         executable, args = player
         try:
-            handle, self._wav = tempfile.mkstemp(prefix="weatherornot-", suffix=".wav")
+            handle, wav = tempfile.mkstemp(prefix="weatherornot-", suffix=".wav")
             os.close(handle)
-            build_wav(self._wav, volume=self.volume)
+            build_wav(wav, volume=self.volume)
+            self._wav = wav
         except (OSError, ValueError):
             self._bell_loop()
             return
 
         while not self._stop.is_set():
             try:
-                self._process = subprocess.Popen(
-                    [executable] + args + [self._wav],
+                process = subprocess.Popen(
+                    [executable] + args + [wav],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
-                while self._process.poll() is None:
+                self._process = process
+                while process.poll() is None:
                     if self._stop.wait(0.1):
                         break
             except OSError:

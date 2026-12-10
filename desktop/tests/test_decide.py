@@ -14,8 +14,8 @@ from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.decide import CM_PER_INCH, HourSample, Thresholds, decide
-from core.scheduler import SuspendWatcher, build_plan, parse_hhmm
+from core.decide import HourSample, Thresholds, decide
+from core.scheduler import SuspendWatcher, parse_hhmm
 
 EVENING = datetime(2026, 12, 9, 20, 0)
 MORNING = datetime(2026, 12, 10, 6, 0)
@@ -24,18 +24,6 @@ MORNING = datetime(2026, 12, 10, 6, 0)
 def hours(count=10, start=EVENING, **values):
     """Build a run of identical hours, then override individual ones."""
     return [HourSample(time=start + timedelta(hours=i), **values) for i in range(count)]
-
-
-class Config:
-    """Just enough of config.Settings for build_plan."""
-
-    normal_alarm = "06:30"
-    early_offset_minutes = 30
-    days = [0, 1, 2, 3, 4, 5, 6]
-    window_start_hour = 20
-    check_lead_minutes = 120
-    heavy_bonus_minutes = 20
-    scale_with_severity = True
 
 
 class DecisionRules(unittest.TestCase):
@@ -132,40 +120,13 @@ class DecisionRules(unittest.TestCase):
         self.assertIn("total_snow_inches", result.as_dict())
 
 
-class Scheduling(unittest.TestCase):
+class ClockHelpers(unittest.TestCase):
     def test_parse_hhmm(self):
         self.assertEqual(parse_hhmm("06:30").hour, 6)
         self.assertEqual(parse_hhmm("23:59").minute, 59)
         self.assertEqual(parse_hhmm("nonsense").hour, 6)   # falls back safely
-
-    def test_plan_picks_tonight_when_there_is_time(self):
-        now = datetime(2026, 12, 9, 21, 0)      # Wednesday evening
-        plan = build_plan(Config(), now)
-        self.assertTrue(plan.on_duty)
-        self.assertEqual(plan.normal_at, datetime(2026, 12, 10, 6, 30))
-        self.assertEqual(plan.early_at, datetime(2026, 12, 10, 6, 0))
-
-    def test_plan_rolls_over_once_the_early_alarm_has_passed(self):
-        now = datetime(2026, 12, 10, 6, 15)     # after the early alarm
-        plan = build_plan(Config(), now)
-        self.assertEqual(plan.normal_at.date(), datetime(2026, 12, 11).date())
-
-    def test_plan_skips_days_that_are_not_selected(self):
-        class Weekdays(Config):
-            days = [0, 1, 2, 3, 4]              # Mon-Fri
-        now = datetime(2026, 12, 11, 23, 0)     # Friday night
-        plan = build_plan(Weekdays(), now)
-        self.assertEqual(plan.normal_at.weekday(), 0)   # next Monday
-
-    def test_first_check_leaves_room_for_the_severity_bonus(self):
-        now = datetime(2026, 12, 9, 12, 0)
-        plan = build_plan(Config(), now)
-        earliest_possible = plan.early_at - timedelta(minutes=20)
-        self.assertLessEqual(plan.first_check_at, earliest_possible)
-
-    def test_window_starts_the_evening_before(self):
-        plan = build_plan(Config(), datetime(2026, 12, 9, 21, 0))
-        self.assertEqual(plan.window_start, datetime(2026, 12, 9, 20, 0))
+        self.assertEqual(parse_hhmm("").hour, 6)
+        self.assertEqual(parse_hhmm("99:99").hour, 3)      # wraps, never raises
 
     def test_suspend_watcher_reports_the_gap(self):
         watcher = SuspendWatcher(expected_interval=1.0, tolerance=10.0)
@@ -176,14 +137,25 @@ class Scheduling(unittest.TestCase):
         self.assertIsNotNone(gap)
         self.assertGreater(gap.total_seconds(), 3600)
 
+    def test_suspend_watcher_ignores_normal_ticks(self):
+        watcher = SuspendWatcher(expected_interval=0.1, tolerance=10.0)
+        start = datetime(2026, 12, 10, 1, 0)
+        watcher.tick(start)
+        for step in range(1, 20):
+            self.assertIsNone(
+                watcher.tick(start + timedelta(seconds=step * 0.1)))
+
+
+def suite() -> unittest.TestSuite:
+    loader = unittest.TestLoader()
+    return unittest.TestSuite([
+        loader.loadTestsFromTestCase(DecisionRules),
+        loader.loadTestsFromTestCase(ClockHelpers),
+    ])
+
 
 def run() -> int:
-    loader = unittest.TestLoader()
-    suite = unittest.TestSuite([
-        loader.loadTestsFromTestCase(DecisionRules),
-        loader.loadTestsFromTestCase(Scheduling),
-    ])
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    result = unittest.TextTestRunner(verbosity=2).run(suite())
     return 0 if result.wasSuccessful() else 1
 
 
