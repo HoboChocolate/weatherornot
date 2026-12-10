@@ -26,6 +26,25 @@ WEEKDAYS = [0, 1, 2, 3, 4]
 WEEKEND = [5, 6]
 SEARCH_DAYS = 400  # how far ahead to look for a calendar date
 
+# Snooze is a fixed set rather than a free number. Nobody wants a 7-minute
+# snooze, and four clear choices are one tap instead of a fiddly slider.
+SNOOZE_CHOICES = (1, 5, 10, 30)
+DEFAULT_SNOOZE = 5
+
+# The sound key lives here as a plain string so this module stays free of
+# the audio code; core.alarmsound owns the tones and falls back on its own
+# default if it is ever handed a name it doesn't know.
+DEFAULT_SOUND = "chime"
+
+
+def nearest_snooze(minutes) -> int:
+    """Snap any stored value to the nearest offered choice."""
+    try:
+        wanted = float(minutes)
+    except (TypeError, ValueError):
+        return DEFAULT_SNOOZE
+    return min(SNOOZE_CHOICES, key=lambda choice: (abs(choice - wanted), choice))
+
 
 def new_id() -> str:
     return uuid.uuid4().hex[:12]
@@ -42,8 +61,8 @@ class Alarm:
     enabled: bool = True
     snow_aware: bool = True
     early_offset_minutes: int = 30
-    snooze_minutes: int = 9
-    sound: str = "chime"
+    snooze_minutes: int = DEFAULT_SNOOZE
+    sound: str = DEFAULT_SOUND
 
     # -- housekeeping ----------------------------------------------------
     def __post_init__(self) -> None:
@@ -52,7 +71,11 @@ class Alarm:
         self.days = sorted({int(d) for d in (self.days or []) if 0 <= int(d) <= 6})
         self.dates = sorted({d for d in (self.dates or []) if _valid_date(d)})
         self.early_offset_minutes = max(0, int(self.early_offset_minutes))
-        self.snooze_minutes = max(1, int(self.snooze_minutes))
+        # A config written before the fixed choices existed (or edited by
+        # hand) gets snapped, so the picker can never show a value it has
+        # no button for.
+        self.snooze_minutes = nearest_snooze(self.snooze_minutes)
+        self.sound = str(self.sound or DEFAULT_SOUND)
 
     @property
     def clock_time(self) -> time:

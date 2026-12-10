@@ -58,6 +58,12 @@ class Settings:
     units: str = "imperial"            # imperial | metric
     animate_weather: bool = True
 
+    # --- sound -------------------------------------------------------------
+    # Seconds the alarm takes to climb from barely audible to full volume.
+    # 0 means straight in. 30 is a kinder way to be woken and still reaches
+    # full volume well before anyone could sleep through it.
+    fade_in_seconds: int = 30
+
     # --- clock app ---------------------------------------------------------
     world_clocks: List[str] = field(default_factory=lambda: list(DEFAULT_CLOCKS))
     last_timer_seconds: int = 300
@@ -136,6 +142,10 @@ def load() -> Settings:
         settings.alarms = AlarmList.default().to_list()
     if settings.theme not in ("system", "light", "dark"):
         settings.theme = "system"
+    from .alarmsound import FADE_CHOICES
+    if settings.fade_in_seconds not in FADE_CHOICES:
+        settings.fade_in_seconds = min(
+            FADE_CHOICES, key=lambda choice: abs(choice - settings.fade_in_seconds))
     return settings
 
 

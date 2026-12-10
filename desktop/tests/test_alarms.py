@@ -9,7 +9,8 @@ from datetime import date, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.alarms import Alarm, AlarmList, WEEKDAYS, WEEKEND
+from core.alarms import (DEFAULT_SNOOZE, SNOOZE_CHOICES, Alarm, AlarmList,
+                         WEEKDAYS, WEEKEND, nearest_snooze)
 
 THURSDAY_3AM = datetime(2026, 12, 10, 3, 0)
 
@@ -101,6 +102,40 @@ class Formatting(unittest.TestCase):
         alarm = Alarm(days=[], dates=["2026-12-20", "2026-12-21",
                                       "2026-12-22", "2026-12-23"])
         self.assertIn("+2", alarm.schedule_text())
+
+
+class Snooze(unittest.TestCase):
+    def test_the_default_is_five_minutes(self):
+        self.assertEqual(DEFAULT_SNOOZE, 5)
+        self.assertEqual(Alarm().snooze_minutes, 5)
+
+    def test_only_the_offered_choices_can_be_stored(self):
+        for minutes in (1, 5, 10, 30):
+            self.assertEqual(Alarm(snooze_minutes=minutes).snooze_minutes,
+                             minutes)
+
+    def test_anything_else_snaps_to_the_nearest_choice(self):
+        """An old config, or a hand-edited one, must not break the picker."""
+        for given, expected in ((9, 10), (7, 5), (3, 1), (12, 10), (45, 30),
+                                (0, 1), (-5, 1), (1000, 30)):
+            with self.subTest(given=given):
+                self.assertEqual(Alarm(snooze_minutes=given).snooze_minutes,
+                                 expected)
+
+    def test_rubbish_falls_back_to_the_default(self):
+        self.assertEqual(nearest_snooze("soon"), DEFAULT_SNOOZE)
+        self.assertEqual(nearest_snooze(None), DEFAULT_SNOOZE)
+
+    def test_every_stored_value_has_a_button(self):
+        for minutes in (1, 4, 6, 9, 11, 29, 31):
+            self.assertIn(Alarm(snooze_minutes=minutes).snooze_minutes,
+                          SNOOZE_CHOICES)
+
+    def test_it_survives_a_round_trip(self):
+        for minutes in SNOOZE_CHOICES:
+            alarm = Alarm(snooze_minutes=minutes)
+            self.assertEqual(Alarm.from_dict(alarm.to_dict()).snooze_minutes,
+                             minutes)
 
 
 class Validation(unittest.TestCase):
@@ -203,6 +238,7 @@ def suite():
     return unittest.TestSuite([
         loader.loadTestsFromTestCase(Scheduling),
         loader.loadTestsFromTestCase(Formatting),
+        loader.loadTestsFromTestCase(Snooze),
         loader.loadTestsFromTestCase(Validation),
         loader.loadTestsFromTestCase(TheList),
     ])

@@ -54,7 +54,10 @@ class PhoneApp(tk.Tk):
         self.clocks = ClockList(self.settings.world_clocks)
         self.conditions = None
 
-        self.alarm_sound = alarmsound.Alarm(volume=self.settings.volume)
+        self.alarm_sound = alarmsound.Alarm(
+            volume=self.settings.volume,
+            fade_seconds=self.settings.fade_in_seconds)
+        self._preview_after: Optional[str] = None
         self.alarm_sound.set_fallback_bell(lambda: self.results.put(("bell",)))
         self.results: "queue.Queue" = queue.Queue()
         self.watcher = SuspendWatcher(expected_interval=FAST_MS / 1000.0,
@@ -173,7 +176,7 @@ class PhoneApp(tk.Tk):
             alarm_screen.update_weather()
 
     def set_volume(self, volume: float) -> None:
-        self.alarm_sound.volume = max(0.05, min(1.0, float(volume)))
+        self.alarm_sound.configure(volume=max(0.05, min(1.0, float(volume))))
 
     # ------------------------------------------------------------------
     # background work
@@ -342,7 +345,9 @@ class PhoneApp(tk.Tk):
     # ------------------------------------------------------------------
     def _ring(self, target: Target, snoozed: bool = False) -> None:
         self.ringing_target = target
-        self.alarm_sound.volume = self.settings.volume
+        self.alarm_sound.configure(volume=self.settings.volume,
+                                   tone=target.alarm.sound,
+                                   fade_seconds=self.settings.fade_in_seconds)
         self.alarm_sound.start()
 
         style = self.style
@@ -451,16 +456,36 @@ class PhoneApp(tk.Tk):
         self.alarm_sound.stop()
 
     def test_sound(self) -> None:
+        """Full volume, no fade - this is for judging tone and loudness."""
         if self.alarm_sound.ringing:
             self.alarm_sound.stop()
             return
-        self.alarm_sound.volume = self.settings.volume
-        self.alarm_sound.start()
-        self.after(2500, self.alarm_sound.stop)
+        self.preview_tone(self.settings.timer_sound, milliseconds=2600)
+
+    def preview_tone(self, key: str, milliseconds: int = 2200) -> None:
+        """A short listen at full volume, so a fade doesn't hide the tone."""
+        if self._preview_after is not None:
+            try:
+                self.after_cancel(self._preview_after)
+            except Exception:
+                pass
+            self._preview_after = None
+        self.alarm_sound.stop()
+        self.alarm_sound.configure(volume=self.settings.volume, tone=key,
+                                   fade_seconds=0)
+        self.alarm_sound.start(fade=False)
+        self._preview_after = self.after(milliseconds, self._end_preview)
+
+    def _end_preview(self) -> None:
+        self._preview_after = None
+        self.alarm_sound.stop()
 
     def _timer_finished(self) -> None:
-        self.alarm_sound.volume = self.settings.volume
-        self.alarm_sound.start()
+        # No fade on a timer: you set it because you wanted to know *now*.
+        self.alarm_sound.configure(volume=self.settings.volume,
+                                   tone=self.settings.timer_sound,
+                                   fade_seconds=0)
+        self.alarm_sound.start(fade=False)
         self.after(12000, self.alarm_sound.stop)
         self.toast("Timer finished")
         if self.current != "timer":

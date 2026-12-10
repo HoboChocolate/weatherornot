@@ -13,6 +13,8 @@ MODULES = (
     "tests.test_alarms",
     "tests.test_timers",
     "tests.test_engine",
+    "tests.test_moon",
+    "tests.test_sound",
     "tests.test_ui",        # builds the whole interface against a fake tkinter
 )
 

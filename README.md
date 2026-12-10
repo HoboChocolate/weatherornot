@@ -20,15 +20,20 @@ alarm. Snow or ice: it gets you up early, and tells you why.
 A full clock app, not just the alarm:
 
 - **Alarms** — as many as you like, each with weekday repeats *and* one-off
-  dates picked off a calendar. Per-alarm snooze, and a per-alarm switch for
-  whether the snow rule applies at all.
+  dates picked off a calendar. Each one gets its own tone, its own snooze
+  (1, 5, 10 or 30 minutes) and its own switch for whether the snow rule
+  applies at all.
+- **Five alarm tones** and an optional **fade-in** that starts barely
+  audible and climbs to full volume over 15, 30 or 60 seconds — an even
+  rise by ear, not a linear ramp that does nothing and then jumps.
 - **Timer** — countdown with presets, pause, and +1 min.
 - **Stopwatch** — laps, with the fastest and slowest marked.
 - **World clock** — any city, with daylight saving handled by the system
   tz database rather than hard-coded offsets.
 - **Light and dark themes**, following the desktop's own setting by default.
 - **A live weather picture** at the bottom of the alarm screen — sun, moon,
-  cloud, rain, falling snow, freezing rain — drawn in code, no image files.
+  cloud, rain, falling snow, freezing rain — drawn in code, no image files,
+  with tonight's real **moon phase** in the corner.
 
 The window is deliberately phone-shaped, with phone controls: toggle
 switches, sliders, segmented pills, a bottom tab bar. That's on purpose —
@@ -81,7 +86,7 @@ check the weather.
 ```bash
 ./weatherornot.py --check-now   # real forecast, full verdict, what would ring
 ./weatherornot.py --alarms      # every alarm and when it next goes off
-./weatherornot.py --selftest    # 148 tests, no network needed
+./weatherornot.py --selftest    # 208 tests, no network needed
 ./weatherornot.py --daemon      # headless mode, straight to the terminal
 ./weatherornot.py --config      # where settings and the decision log live
 ```
@@ -122,11 +127,12 @@ desktop/
   core/                   no GUI anywhere in here, all of it tested
     decide.py             the snow rules. Pure functions. Port this first.
     engine.py             which alarm rings when, and when to check
+    moon.py               lunar phase, from the standard Meeus series
     alarms.py             alarms, repeats, calendar dates
     timers.py             countdown and stopwatch, on a monotonic clock
     worldclock.py         cities and time zones
     weather.py            Open-Meteo and NWS clients, unit normalisation
-    alarmsound.py         generates its own tone, finds a player
+    alarmsound.py         five tones and the fade-in, generated as WAVs
     config.py             settings, with migration from the old format
   ui/
     theme.py              light and dark palettes, contrast-checked

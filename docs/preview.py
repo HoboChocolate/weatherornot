@@ -17,12 +17,13 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "desktop"))
 
+from core import moon  # noqa: E402
 from ui.theme import DARK, LIGHT, mix  # noqa: E402
 
 W, H = 390, 720          # the real window size
 HEADER, NAV = 56, 64
 GAP, PAD = 34, 26
-SCALE = 0.62
+SCALE = 0.50
 
 out = []
 
@@ -58,6 +59,28 @@ def pill(x, y, w, h, fill):
 # --------------------------------------------------------------------------
 # shared chrome
 # --------------------------------------------------------------------------
+
+def moon_badge(p, cx, cy, radius, when=None):
+    """The phase indicator, using core.moon so it matches the app exactly."""
+    lit = moon.illumination(when)
+    waxing = moon.is_waxing(when)
+    halo = mix(p.sky_top, "#000000", 0.42)
+    circle(cx, cy, radius + 5, halo)
+    unlit = mix(halo, "#FFFFFF", 0.24)
+    glow = mix(halo, "#FFFFFF", 0.92)
+    drawn = 0.07 if 0.004 < lit < 0.07 else lit
+    circle(cx, cy, radius, unlit)
+    points = moon.outline(cx, cy, radius, drawn, waxing)
+    if points:
+        if drawn > 0.985:
+            circle(cx, cy, radius, glow)
+        else:
+            e("polygon", points=" ".join(
+                "%.2f,%.2f" % (points[i], points[i + 1])
+                for i in range(0, len(points), 2)), fill=glow)
+    circle(cx, cy, radius, "none", stroke=mix(unlit, glow, 0.18),
+           stroke_width=1)
+
 
 def chrome(p, title, active_index, clock="3:14 AM"):
     rect(0, 0, W, H, p.bg)
@@ -189,6 +212,7 @@ def alarm_screen(p):
     rect(PAD - 12, y + art_h * 0.82, W - (PAD - 12) * 2, art_h * 0.18, p.snow)
     e("ellipse", cx=W * 0.20, cy=y + art_h * 0.84, rx=70, ry=16, fill=p.snow)
     e("ellipse", cx=W * 0.78, cy=y + art_h * 0.86, rx=72, ry=15, fill=p.snow)
+    moon_badge(p, PAD - 12 + (W - (PAD - 12) * 2) - 25, y + 24, 13)
     cx, cy, size = W * 0.46, y + art_h * 0.30, art_h * 0.26
     e("ellipse", cx=cx - size * 0.7, cy=cy + size * 0.2, rx=size * 0.62,
       ry=size * 0.5, fill=p.cloud)
@@ -302,14 +326,65 @@ def settings_screen(p):
 
 # --------------------------------------------------------------------------
 
+def editor_screen(p):
+    """The alarm editor, scrolled down to the sound and snooze controls."""
+    chrome(p, "Alarm", 0)
+    y = HEADER + 12
+
+    # the tail of the calendar card, so this reads as a scrolled view
+    rect(PAD - 12, y, W - (PAD - 12) * 2, 52, p.surface, r=14)
+    column = (W - (PAD - 12) * 2) / 7.0
+    for col in range(7):
+        cx = PAD - 12 + column * (col + 0.5)
+        day = 20 + col
+        if day == 24:
+            circle(cx, y + 24, 13, p.accent)
+            text(cx, y + 28, str(day), p.accent_text, 11, anchor="middle")
+        else:
+            text(cx, y + 28, str(day), p.text, 11, anchor="middle")
+    y += 52 + 10
+
+    rect(PAD - 12, y, W - (PAD - 12) * 2, 196, p.surface, r=14)
+    text(PAD + 2, y + 24, "Sound", p.text_dim, 10)
+    text(PAD + 2, y + 40, "Tap to hear it.", p.text_faint, 9)
+    tones = (("Chime", False), ("Beep", False), ("Bells", True),
+             ("Pulse", False), ("Sunrise", False))
+    for index, (label, on) in enumerate(tones):
+        col, row = index % 3, index // 3
+        x = PAD - 12 + col * 99
+        ty = y + 52 + row * 37
+        pill(x, ty, 94, 32, p.accent if on else p.surface_alt)
+        text(x + 47, ty + 21, label, p.accent_text if on else p.accent, 11,
+             anchor="middle")
+
+    text(PAD + 2, y + 142, "Snooze", p.text_dim, 10)
+    sy = y + 152
+    pill(PAD - 12, sy, W - (PAD - 12) * 2, 34, p.surface_alt)
+    wide = (W - (PAD - 12) * 2) / 4.0
+    for index, label in enumerate(("1 min", "5 min", "10 min", "30 min")):
+        sx = PAD - 12 + index * wide
+        if index == 1:
+            pill(sx + 3, sy + 3, wide - 6, 28, p.accent)
+        text(sx + wide / 2.0, sy + 22, label,
+             p.accent_text if index == 1 else p.text_dim, 11, anchor="middle")
+    y += 196 + 10
+
+    rect(PAD - 12, y, W - (PAD - 12) * 2, 96, p.surface, r=14)
+    text(PAD + 2, y + 28, "Wake early when it snows", p.text, 12)
+    switch(W - PAD - 42, y + 13, True, p)
+    text(PAD + 2, y + 62, "Wake 45 minutes early on a snow day", p.text_dim, 10)
+    slider(PAD + 2, y + 72, W - PAD * 2 - 4, 0.35, p)
+
+
 SCREENS = [
     ("Alarm  -  dark", DARK, alarm_screen),
+    ("Alarm editor  -  dark", DARK, editor_screen),
     ("Timer  -  dark", DARK, timer_screen),
     ("World clock  -  light", LIGHT, world_screen),
     ("Settings  -  light", LIGHT, settings_screen),
 ]
 CAPTION = 30
-COLUMNS = 4
+COLUMNS = len(SCREENS)
 
 
 def main() -> int:

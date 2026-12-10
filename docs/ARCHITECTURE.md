@@ -16,9 +16,16 @@ Weather data is the easy part. The hard part is the same on every platform:
 - **`desktop/core/engine.py`** - which alarm rings when, when to check the
   forecast, snooze and grace-period handling. Also pure: every method takes
   `now`, so it ports without touching platform clocks.
-- **`desktop/core/alarms.py`**, **`timers.py`**, **`worldclock.py`** - the
-  rest of the clock app's logic, same deal.
-- **`desktop/tests/`** - 148 tests. The Kotlin and Swift ports should pass
+- **`desktop/core/alarms.py`**, **`timers.py`**, **`worldclock.py`**,
+  **`moon.py`** - the rest of the clock app's logic, same deal. The moon
+  phase is the standard Meeus low-precision series; a simpler
+  mean-lunation model drifts far enough to name the wrong phase, which is
+  worth knowing before anyone reimplements it from scratch.
+- **`desktop/core/alarmsound.py`** - the tones are lists of (frequency,
+  seconds), and the fade is built into the audio rather than driven by a
+  volume control. Android and iOS both have their own way to ramp an
+  alarm, so the mobile builds should use that and keep only the patterns.
+- **`desktop/tests/`** - 208 tests. The Kotlin and Swift ports should pass
   the same decision and scheduling cases with the same sample data; they are
   the real specification of behaviour.
 - **The screen layout.** The desktop window is phone-shaped and uses phone

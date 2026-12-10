@@ -213,10 +213,51 @@ class AlarmFlow(unittest.TestCase):
         faketk.run_pending(200)
         self.assertFalse(alarm.snow_aware)
         self.screen.offset_slider.set_value(45, notify=True)
-        self.screen.snooze_slider.set_value(5, notify=True)
         self.assertEqual(alarm.early_offset_minutes, 45)
-        self.assertEqual(alarm.snooze_minutes, 5)
         self.assertIn("45 minutes", self.screen.offset_label.cget("text"))
+
+    def test_snooze_is_picked_from_the_four_choices(self):
+        self.screen.add_alarm()
+        faketk.run_pending(200)
+        alarm = self.screen.editing
+        self.assertEqual(alarm.snooze_minutes, 5)
+        self.assertEqual(self.screen.snooze_control.options,
+                         ["1 min", "5 min", "10 min", "30 min"])
+        self.screen.snooze_control.set_value("30 min", notify=True)
+        self.assertEqual(alarm.snooze_minutes, 30)
+        self.screen.snooze_control.set_value("1 min", notify=True)
+        self.assertEqual(alarm.snooze_minutes, 1)
+
+    def test_the_snooze_picker_opens_on_the_stored_value(self):
+        self.screen.add_alarm()
+        faketk.run_pending(200)
+        self.screen.editing.snooze_minutes = 10
+        self.screen.edit_alarm(self.screen.editing)
+        self.assertEqual(self.screen.snooze_control.value, "10 min")
+
+    def test_choosing_a_tone_selects_it_and_plays_a_preview(self):
+        from core.alarmsound import TONE_ORDER
+        self.screen.add_alarm()
+        faketk.run_pending(200)
+        alarm = self.screen.editing
+        self.assertEqual(set(self.screen.tone_chips), set(TONE_ORDER))
+        played = []
+        self.app.preview_tone = lambda key, **kw: played.append(key)
+        tap(self.screen.tone_chips["bells"])
+        faketk.run_pending(200)
+        self.assertEqual(alarm.sound, "bells")
+        self.assertEqual(played, ["bells"])
+        self.assertTrue(self.screen.tone_chips["bells"].selected)
+        self.assertFalse(self.screen.tone_chips["chime"].selected)
+
+    def test_the_tone_picker_opens_on_the_stored_tone(self):
+        self.screen.add_alarm()
+        faketk.run_pending(200)
+        self.screen.editing.sound = "pulse"
+        self.screen.edit_alarm(self.screen.editing)
+        self.assertTrue(self.screen.tone_chips["pulse"].selected)
+        self.assertEqual(sum(1 for c in self.screen.tone_chips.values()
+                             if c.selected), 1)
 
     def test_list_switch_disables_an_alarm(self):
         switches = find(self.screen.rows, "Switch")
@@ -250,6 +291,51 @@ class AlarmFlow(unittest.TestCase):
         self.screen.update_weather()
         text = faketk.all_text(self.screen.art)
         self.assertIn("snow", text.lower())
+
+    def test_the_moon_badge_is_drawn_and_tracks_the_phase(self):
+        from datetime import timezone
+        from core import moon
+        art = self.screen.art
+        shapes = {}
+        for label, when in (
+                ("new", datetime(2026, 12, 9, 0, 51, tzinfo=timezone.utc)),
+                ("quarter", datetime(2026, 12, 17, 5, 42, tzinfo=timezone.utc)),
+                ("full", datetime(2026, 12, 24, 1, 28, tzinfo=timezone.utc))):
+            art.moon_at = when
+            art.redraw()
+            shapes[label] = (art.item_count("polygon"), art.item_count("oval"))
+        # A new moon has no lit polygon; a quarter does.
+        self.assertLess(shapes["new"][0], shapes["quarter"][0])
+        # A full moon is drawn as a disc rather than a polygon.
+        self.assertGreater(shapes["full"][1], shapes["quarter"][1])
+
+    def test_a_barely_lit_moon_still_shows_a_sliver(self):
+        """3% of a 26px disc is sub-pixel; the badge would look blank."""
+        from datetime import timezone
+        art = self.screen.art
+        art.moon_at = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+        art.redraw()
+        thin = art.item_count("polygon")
+        art.moon_at = datetime(2026, 12, 9, 0, 51, tzinfo=timezone.utc)
+        art.redraw()
+        new_moon = art.item_count("polygon")
+        self.assertGreater(thin, new_moon)
+
+    def test_the_badge_can_be_turned_off(self):
+        art = self.screen.art
+        art.show_moon = True
+        art.redraw()
+        with_badge = art.item_count()
+        art.show_moon = False
+        art.redraw()
+        self.assertLess(art.item_count(), with_badge)
+        art.show_moon = True
+
+    def test_the_badge_survives_a_tiny_canvas(self):
+        art = self.screen.art
+        art._width, art._height = 40, 30
+        art.redraw()          # must not raise
+        art._width, art._height = 330, 118
 
 
 class TimerFlow(unittest.TestCase):
@@ -480,6 +566,26 @@ class SettingsFlow(unittest.TestCase):
         self.screen.on_tick(datetime.now())
         self.assertIn("snow", self.screen.forecast_text.cget("text").lower())
 
+    def test_fade_in_can_be_changed(self):
+        from core.alarmsound import FADE_CHOICES
+        self.assertEqual(self.screen.fade_control.options,
+                         ["Off", "15s", "30s", "60s"])
+        self.assertEqual(self.app.settings.fade_in_seconds, 30)
+        self.screen.fade_control.set_value("Off", notify=True)
+        self.assertEqual(self.app.settings.fade_in_seconds, 0)
+        self.screen.fade_control.set_value("60s", notify=True)
+        self.assertEqual(self.app.settings.fade_in_seconds, 60)
+        self.assertIn(self.app.settings.fade_in_seconds, FADE_CHOICES)
+
+    def test_timer_tone_can_be_changed(self):
+        played = []
+        self.app.preview_tone = lambda key, **kw: played.append(key)
+        tap(self.screen.timer_chips["pulse"])
+        faketk.run_pending(200)
+        self.assertEqual(self.app.settings.timer_sound, "pulse")
+        self.assertEqual(played, ["pulse"])
+        self.assertTrue(self.screen.timer_chips["pulse"].selected)
+
     def test_about_names_everyone(self):
         text = faketk.all_text(self.screen)
         self.assertIn("Ryan", text)
@@ -561,6 +667,34 @@ class RingFlow(unittest.TestCase):
         self.app.dismiss_alarm()
         faketk.run_pending(200)
         self.assertFalse(once.enabled)
+
+    def test_the_alarms_own_tone_and_the_fade_setting_are_used(self):
+        """What the editor stores has to reach the thing making the noise."""
+        alarm = self.app.engine.alarms.alarms[0]
+        alarm.sound = "bells"
+        self.app.settings.fade_in_seconds = 60
+        self.app.settings.volume = 0.8
+        asked = {}
+        self.app.alarm_sound.configure = lambda **kw: asked.update(kw)
+        self.app.alarm_sound.start = lambda *a, **kw: asked.update(started=True)
+        self.app._maybe_ring(self.now)
+        faketk.run_pending(200)
+        self.assertEqual(asked.get("tone"), "bells")
+        self.assertEqual(asked.get("fade_seconds"), 60)
+        self.assertAlmostEqual(asked.get("volume"), 0.8)
+        self.assertTrue(asked.get("started"))
+
+    def test_a_timer_never_fades_in(self):
+        """You set a timer because you want to know the moment it ends."""
+        self.app.settings.timer_sound = "beep"
+        asked = {}
+        self.app.alarm_sound.configure = lambda **kw: asked.update(kw)
+        self.app.alarm_sound.start = lambda *a, **kw: asked.update(fade=kw.get("fade"))
+        self.app._timer_finished()
+        faketk.run_pending(100, max_delay=1000)
+        self.assertEqual(asked.get("tone"), "beep")
+        self.assertEqual(asked.get("fade_seconds"), 0)
+        self.assertIs(asked.get("fade"), False)
 
     def test_suspend_is_noticed(self):
         self.app._frame = 9

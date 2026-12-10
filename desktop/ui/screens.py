@@ -12,7 +12,8 @@ import tkinter as tk
 from datetime import date, datetime, timedelta
 from typing import List, Optional
 
-from core.alarms import Alarm, WEEKDAYS, WEEKEND
+from core.alarms import SNOOZE_CHOICES, Alarm, WEEKDAYS, WEEKEND
+from core.alarmsound import FADE_CHOICES, TONE_ORDER, fade_label, tone_label
 from core.timers import TIMER_PRESETS, format_duration
 from core.worldclock import search_cities
 
@@ -292,15 +293,37 @@ class AlarmScreen(Screen):
                                     command=self._on_offset_change)
         self.offset_slider.pack(fill="x")
 
-        self.snooze_label = make_label(snow_inner, style, "",
-                                       fg_role="text_dim", bg_role="surface",
-                                       font=style.f.small(10))
-        self.snooze_label.pack(anchor="w", pady=(6, 0))
-        self.snooze_slider = Slider(snow_inner, style, minimum=1, maximum=30,
-                                    value=9, step=1, bg="surface",
-                                    width=300, height=38,
-                                    command=self._on_snooze_change)
-        self.snooze_slider.pack(fill="x")
+        sound_card = make_frame(body, style, "surface")
+        sound_card.pack(fill="x", padx=14, pady=4)
+        sound_inner = make_frame(sound_card, style, "surface")
+        sound_inner.pack(fill="x", padx=14, pady=10)
+
+        make_label(sound_inner, style, "Sound", fg_role="text_dim",
+                   bg_role="surface", font=style.f.small(10)).pack(anchor="w")
+        make_label(sound_inner, style, "Tap to hear it.", fg_role="text_faint",
+                   bg_role="surface",
+                   font=style.f.tiny(9)).pack(anchor="w", pady=(0, 4))
+        self.tone_chips = {}
+        tone_row = make_frame(sound_inner, style, "surface")
+        tone_row.pack(fill="x")
+        for index, key in enumerate(TONE_ORDER):
+            if index and index % 3 == 0:
+                tone_row = make_frame(sound_inner, style, "surface")
+                tone_row.pack(fill="x", pady=(5, 0))
+            chip = Chip(tone_row, style, tone_label(key), bg="surface",
+                        width=94, height=32,
+                        command=lambda k=key: self._on_tone(k))
+            chip.pack(side="left", padx=(0, 5))
+            self.tone_chips[key] = chip
+
+        make_label(sound_inner, style, "Snooze", fg_role="text_dim",
+                   bg_role="surface",
+                   font=style.f.small(10)).pack(anchor="w", pady=(12, 4))
+        self.snooze_control = SegmentedControl(
+            sound_inner, style, ["%d min" % m for m in SNOOZE_CHOICES],
+            bg="surface", width=300, height=34,
+            command=self._on_snooze_change)
+        self.snooze_control.pack(fill="x")
 
         make_frame(body, style, "bg").pack(fill="x", pady=8)
 
@@ -315,7 +338,9 @@ class AlarmScreen(Screen):
         self.calendar.set_selected(alarm.dates)
         self.snow_switch.set_value(alarm.snow_aware, animate=False)
         self.offset_slider.set_value(alarm.early_offset_minutes)
-        self.snooze_slider.set_value(alarm.snooze_minutes)
+        self.snooze_control.set_value("%d min" % alarm.snooze_minutes)
+        for key, chip in self.tone_chips.items():
+            chip.set_selected(key == alarm.sound)
         self._refresh_slider_labels()
         self.list_view.pack_forget()
         self.editor_view.pack(fill="both", expand=True)
@@ -342,8 +367,6 @@ class AlarmScreen(Screen):
         self.offset_label.configure(
             text="Wake %d minutes early on a snow day"
                  % self.editing.early_offset_minutes)
-        self.snooze_label.configure(
-            text="Snooze for %d minutes" % self.editing.snooze_minutes)
 
     def _changed(self) -> None:
         self.app.engine.invalidate()
@@ -405,12 +428,20 @@ class AlarmScreen(Screen):
         self._refresh_slider_labels()
         self._changed()
 
-    def _on_snooze_change(self, value: float) -> None:
+    def _on_snooze_change(self, value: str) -> None:
         if self.editing is None:
             return
-        self.editing.snooze_minutes = int(value)
-        self._refresh_slider_labels()
+        self.editing.snooze_minutes = int(str(value).split()[0])
         self.app.persist()
+
+    def _on_tone(self, key: str) -> None:
+        if self.editing is None:
+            return
+        self.editing.sound = key
+        for name, chip in self.tone_chips.items():
+            chip.set_selected(name == key)
+        self.app.persist()
+        self.app.preview_tone(key)
 
     # -- live updates ---------------------------------------------------------
     def on_show(self) -> None:
@@ -997,9 +1028,40 @@ class SettingsScreen(Screen):
             value=self.app.settings.volume, width=300, height=38,
             command=self._on_volume)
         self.volume_slider.pack(fill="x")
+
+        make_label(sound, style, "Fade in", fg_role="text_dim",
+                   bg_role="surface",
+                   font=style.f.small(10)).pack(anchor="w", pady=(10, 0))
+        make_label(sound, style,
+                   "Start quiet and climb to full volume over this long.",
+                   fg_role="text_faint", bg_role="surface",
+                   font=style.f.tiny(9)).pack(anchor="w", pady=(0, 4))
+        self.fade_control = SegmentedControl(
+            sound, style, [fade_label(choice) for choice in FADE_CHOICES],
+            value=fade_label(self.app.settings.fade_in_seconds), bg="surface",
+            width=300, height=34, command=self._on_fade)
+        self.fade_control.pack(fill="x")
+
+        make_label(sound, style, "Timer sound", fg_role="text_dim",
+                   bg_role="surface",
+                   font=style.f.small(10)).pack(anchor="w", pady=(12, 4))
+        self.timer_chips = {}
+        timer_row = make_frame(sound, style, "surface")
+        timer_row.pack(fill="x")
+        for index, key in enumerate(TONE_ORDER):
+            if index and index % 3 == 0:
+                timer_row = make_frame(sound, style, "surface")
+                timer_row.pack(fill="x", pady=(5, 0))
+            chip = Chip(timer_row, style, tone_label(key), bg="surface",
+                        width=94, height=32,
+                        selected=key == self.app.settings.timer_sound,
+                        command=lambda k=key: self._on_timer_tone(k))
+            chip.pack(side="left", padx=(0, 5))
+            self.timer_chips[key] = chip
+
         RoundButton(sound, style, text="Test the alarm sound", kind="secondary",
                     width=300, height=40, bg="surface",
-                    command=self.app.test_sound).pack(fill="x", pady=(6, 0))
+                    command=self.app.test_sound).pack(fill="x", pady=(12, 0))
 
         # --- Forecast --------------------------------------------------------
         forecast = self._card(body, "Forecast")
@@ -1116,6 +1178,20 @@ class SettingsScreen(Screen):
         self.app.set_volume(self.app.settings.volume)
         self.app.persist()
         self._refresh_labels()
+
+    def _on_fade(self, value: str) -> None:
+        for choice in FADE_CHOICES:
+            if fade_label(choice) == value:
+                self.app.settings.fade_in_seconds = choice
+                break
+        self.app.persist()
+
+    def _on_timer_tone(self, key: str) -> None:
+        self.app.settings.timer_sound = key
+        for name, chip in self.timer_chips.items():
+            chip.set_selected(name == key)
+        self.app.persist()
+        self.app.preview_tone(key)
 
     def _check_now(self) -> None:
         self.forecast_text.configure(text="Checking ...")

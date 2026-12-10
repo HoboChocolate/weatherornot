@@ -10,7 +10,10 @@ to the WMO code the forecast reports.
 from __future__ import annotations
 
 import random
+from datetime import datetime
 from typing import Dict, List, Optional
+
+from core import moon
 
 from .theme import Style, gradient_steps, mix
 from .widgets import Control, round_rect
@@ -20,6 +23,8 @@ RAIN_COUNT = 22
 ICE_COUNT = 20
 STAR_COUNT = 14
 FRAME_MS = 60
+MOON_BADGE_RADIUS = 13
+MIN_VISIBLE_SLIVER = 0.07
 
 
 class WeatherArt(Control):
@@ -34,6 +39,8 @@ class WeatherArt(Control):
         self.temperature = ""
         self.detail = ""
         self.animating = animate
+        self.show_moon = True
+        self.moon_at: Optional[datetime] = None   # overridable, for tests
         self._particles: List[Dict] = []
         self._running = False
         self._random = random.Random(20261210)
@@ -103,6 +110,8 @@ class WeatherArt(Control):
         elif art == "unknown":
             self._draw_cloud(self.w * 0.44, self.h * 0.38, self.h * 0.24, p.cloud_dark)
 
+        if self.show_moon:
+            self._draw_moon_badge()
         self._draw_readout()
 
     def _draw_sky(self) -> None:
@@ -135,7 +144,7 @@ class WeatherArt(Control):
 
     def _draw_luminary(self) -> None:
         p = self.style.p
-        cx, cy = self.w * 0.80, self.h * 0.30
+        cx, cy = self.w * 0.22, self.h * 0.30
         radius = self.h * 0.15
         if self.is_day:
             for index in range(8):
@@ -149,13 +158,69 @@ class WeatherArt(Control):
             self.create_oval(cx - radius, cy - radius, cx + radius, cy + radius,
                              fill=p.sun, outline="")
         else:
-            self.create_oval(cx - radius, cy - radius, cx + radius, cy + radius,
-                             fill=p.moon, outline="")
-            # bite a crescent out of it with a sky-coloured disc
-            shade = p.sky_top if self.style.p.is_dark else "#3A4F67"
-            self.create_oval(cx - radius * 1.5, cy - radius * 1.25,
-                             cx + radius * 0.45, cy + radius * 1.25,
-                             fill=shade, outline="")
+            self._draw_moon(cx, cy, radius, backdrop=p.sky_top)
+
+    def _draw_moon(self, cx: float, cy: float, radius: float,
+                   backdrop: Optional[str] = None) -> None:
+        """The Moon as it really looks tonight: dark disc, lit part on top.
+
+        The two greys are derived from whatever is behind the moon rather
+        than taken straight from the palette, because a phase you can't read
+        at a glance is just a grey circle. This keeps the lit part near
+        white and the unlit part clearly darker in both themes.
+        """
+        p = self.style.p
+        behind = backdrop or p.sky_top
+        unlit = mix(behind, "#FFFFFF", 0.24)
+        glow = mix(behind, "#FFFFFF", 0.92)
+
+        when = self.moon_at
+        lit = moon.illumination(when)
+        waxing = moon.is_waxing(when)
+
+        # A thumbnail-sized moon can't show a 3% sliver - it lands inside a
+        # single pixel and the badge just looks like a dark disc. Give any
+        # moon that is genuinely lit at all a sliver you can actually see,
+        # while a true new moon still draws nothing. This affects the
+        # drawing only; core.moon keeps reporting the real figure.
+        drawn = lit
+        if 0.004 < lit < MIN_VISIBLE_SLIVER:
+            drawn = MIN_VISIBLE_SLIVER
+
+        self.create_oval(cx - radius, cy - radius, cx + radius, cy + radius,
+                         fill=unlit, outline="")
+        points = moon.outline(cx, cy, radius, drawn, waxing)
+        if points:
+            # A nearly full moon is a disc; the polygon would only alias it.
+            if drawn > 0.985:
+                self.create_oval(cx - radius, cy - radius,
+                                 cx + radius, cy + radius,
+                                 fill=glow, outline="")
+            else:
+                self.create_polygon(points, fill=glow, outline="",
+                                    smooth=False)
+        # Just enough edge to separate the disc from the sky. Any brighter
+        # and the ring reads as a full moon whatever the phase is.
+        self.create_oval(cx - radius, cy - radius, cx + radius, cy + radius,
+                         fill="", outline=mix(unlit, glow, 0.18), width=1)
+
+    def _draw_moon_badge(self) -> None:
+        """A small phase indicator in the top right, whatever the weather.
+
+        It sits on its own faint disc so it stays readable against a bright
+        daytime sky as well as a dark one.
+        """
+        if self.w < 90 or self.h < 60:
+            return
+        p = self.style.p
+        radius = MOON_BADGE_RADIUS
+        cx = self.w - radius - 12
+        cy = radius + 11
+        halo = mix(p.sky_top, "#000000", 0.42)
+        self.create_oval(cx - radius - 5, cy - radius - 5,
+                         cx + radius + 5, cy + radius + 5,
+                         fill=halo, outline="")
+        self._draw_moon(cx, cy, radius, backdrop=halo)
 
     def _draw_cloud(self, cx: float, cy: float, size: float, colour: str) -> None:
         self.create_oval(cx - size * 1.25, cy - size * 0.35,

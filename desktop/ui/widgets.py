@@ -1104,11 +1104,12 @@ class Chip(Control):
 
     def __init__(self, parent, style: Style, text: str,
                  command: Optional[Callable[[], None]] = None,
-                 width: int = 78, height: int = 32,
+                 width: int = 78, height: int = 32, selected: bool = False,
                  bg: Optional[str] = None, **kw):
         super().__init__(parent, style, width, height, bg=bg, **kw)
         self.text = text
         self.command = command
+        self.selected = bool(selected)
         self._pressed = False
         self.configure(cursor="hand2")
         self.bind("<ButtonPress-1>", lambda e: self._set_pressed(True))
@@ -1119,11 +1120,24 @@ class Chip(Control):
     def redraw(self) -> None:
         self.delete("all")
         p = self.style.p
-        fill = p.surface_alt if not self._pressed else pressed(p.surface_alt, p)
+        fill = p.accent if self.selected else p.surface_alt
+        if self._pressed:
+            fill = pressed(fill, p)
         round_rect(self, 1, 1, self.w - 1, self.h - 1, (self.h - 2) / 2.0,
                    fill=fill, outline=fill)
         self.create_text(self.w / 2.0, self.h / 2.0, text=self.text,
-                         fill=p.accent, font=self.style.f.body(11))
+                         fill=p.accent_text if self.selected else p.accent,
+                         font=self.style.f.body(11))
+
+    def set_selected(self, value: bool) -> None:
+        value = bool(value)
+        if value != self.selected:
+            self.selected = value
+            self.redraw()
+
+    def set_text(self, text: str) -> None:
+        self.text = text
+        self.redraw()
 
     def _set_pressed(self, value: bool) -> None:
         self._pressed = value
