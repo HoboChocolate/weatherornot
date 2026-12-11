@@ -34,13 +34,22 @@ from core.decide import Decision, HourSample  # noqa: E402
 from core.engine import Target  # noqa: E402
 
 
-def _fake_forecast(self, latitude, longitude, **kw):
+def _fake_forecast(self, latitude, longitude, past_hours=18,
+                   forecast_hours=18, **kw):
+    """Snow across a wide span, so the test is not time-of-day dependent.
+
+    The forecast window for tomorrow's alarm sits in a different place at
+    9am than it does at 2am. A stub covering only a few hours either side
+    of now passes in the small hours and fails after breakfast - which is
+    exactly how CI caught this.
+    """
     base = datetime.now().replace(minute=0, second=0, microsecond=0) \
-        - timedelta(hours=12)
+        - timedelta(hours=max(36, past_hours + 2))
+    span = max(36, past_hours + 2) + max(48, forecast_hours + 2)
     return [HourSample(time=base + timedelta(hours=index), temperature_c=-4.0,
                        precipitation_mm=1.0, snowfall_cm=1.0,
                        snow_depth_cm=6.0, weather_code=75)
-            for index in range(30)]
+            for index in range(span)]
 
 
 def _fake_conditions(latitude, longitude, timeout=12.0):

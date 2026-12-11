@@ -19,7 +19,7 @@ from typing import Callable, Dict, Optional
 
 from core import __version__, alarmsound, config, geocode
 from core.decide import Decision, decide
-from core.engine import Engine, Target, thresholds_from
+from core.engine import Engine, Target, fetch_span, thresholds_from
 from core.scheduler import SuspendWatcher
 from core.timers import Countdown, Stopwatch
 from core.weather import WeatherError, fetch_conditions, get_provider
@@ -191,12 +191,14 @@ class PhoneApp(tk.Tk):
             return
         self.engine.note_check_started()
         settings = self.settings
+        past_hours, forecast_hours = fetch_span(window)
 
         def work() -> None:
             try:
                 provider = get_provider(settings.provider)
                 samples = provider.fetch(settings.latitude, settings.longitude,
-                                         past_hours=18, forecast_hours=18)
+                                         past_hours=past_hours,
+                                         forecast_hours=forecast_hours)
                 result = decide(samples, window[0], window[1],
                                 thresholds_from(settings), data_ok=True)
             except WeatherError as exc:

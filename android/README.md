@@ -2,7 +2,7 @@
 
 The Kotlin port of `desktop/core`, and eventually the Android app itself.
 
-> **Status: compiles, and agrees with the Python.** 525 conformance checks
+> **Status: compiles, and agrees with the Python.** 551 conformance checks
 > across 120 cases pass — every snow rule, all 45 moon phases, alarm
 > scheduling, engine windows, timers. Run `./run-parity.sh` yourself; it
 > takes a few seconds.
@@ -91,9 +91,9 @@ Weather Or Not - Kotlin conformance against the Python reference
   durations      15 checks  ok
   countdown      36 checks  ok
   stopwatch      10 checks  ok
-  kotlin-only    31 checks  ok
+  kotlin-only    57 checks  ok
 ------------------------------------------------------------------
-525 checks passed - the Kotlin agrees with the Python.
+551 checks passed - the Kotlin agrees with the Python.
 ```
 
 After changing a rule, regenerate the answers from the Python and make the

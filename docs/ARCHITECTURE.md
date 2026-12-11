@@ -25,7 +25,7 @@ Weather data is the easy part. The hard part is the same on every platform:
   seconds), and the fade is built into the audio rather than driven by a
   volume control. Android and iOS both have their own way to ramp an
   alarm, so the mobile builds should use that and keep only the patterns.
-- **`desktop/tests/`** - 208 tests. The Kotlin and Swift ports should pass
+- **`desktop/tests/`** - 212 tests. The Kotlin and Swift ports should pass
   the same decision and scheduling cases with the same sample data; they are
   the real specification of behaviour.
 - **The screen layout.** The desktop window is phone-shaped and uses phone
@@ -146,7 +146,7 @@ a database of where people sleep and when they wake is not a thing to keep.
 
 | Phase | What | Needs |
 |-------|------|-------|
-| 0 | Linux desktop app: clock app, rules locked down, 208 tests | done |
+| 0 | Linux desktop app: clock app, rules locked down, 212 tests | done |
 | 1a | Kotlin port of `core/`, proved against the Python | done - `android/` |
 | 1b | Android app: `:app` module, AlarmManager, Compose UI | next |
 | 2 | Cloudflare Worker + D1 + APNs | TypeScript port of the rules |
@@ -155,7 +155,7 @@ a database of where people sleep and when they wake is not a thing to keep.
 
 The translation itself is done: `android/core` is the Kotlin port, and
 `tools/make_parity_vectors.py` generates a conformance suite that holds it
-to the Python's answers - 525 checks across 120 cases. What is left of
+to the Python's answers - 551 checks across 120 cases. What is left of
 phase 1 is Android proper: the `:app` module, AlarmManager wiring, and the
 screens in Compose.
 

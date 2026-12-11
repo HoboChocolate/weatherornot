@@ -309,6 +309,29 @@ object ParityTest {
         check("third hour temp is null", null, samples[2].temperatureC)
         checkNear("first hour snow", 1.0, samples[0].snowfallCm ?: -1.0, 1e-9)
 
+        // fetchSpan: the request must always reach the window, whatever
+        // the hour. Fixed 18/18 failed this after about 8am.
+        val window = Pair(
+            LocalDateTime.of(2026, 12, 11, 20, 0),
+            LocalDateTime.of(2026, 12, 12, 5, 40),
+        )
+        for (hour in 0..23) {
+            val at = LocalDateTime.of(2026, 12, 11, hour, 11)
+            if (!window.second.isAfter(at)) continue
+            val (_, ahead) = fetchSpan(window, at)
+            check(
+                "fetchSpan reaches the window end at ${hour}:11", true,
+                !at.plusHours(ahead.toLong()).isBefore(window.second),
+            )
+        }
+        val (farPast, farAhead) = fetchSpan(
+            Pair(LocalDateTime.of(2026, 1, 1, 20, 0),
+                LocalDateTime.of(2027, 1, 1, 5, 40)),
+            LocalDateTime.of(2026, 6, 1, 12, 0),
+        )
+        check("fetchSpan clamps past", 48, farPast)
+        check("fetchSpan clamps ahead", 48, farAhead)
+
         check("moon outline is null at new", null,
             Moon.outline(0f, 0f, 10f, 0.0, true))
         val quarter = Moon.outline(0f, 0f, 10f, 0.5, true)!!

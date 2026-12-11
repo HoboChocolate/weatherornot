@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import config
 from core.alarms import Alarm, AlarmList, WEEKDAYS
 from core.decide import Decision
-from core.engine import Engine
+from core.engine import Engine, fetch_span
 
 THURSDAY_2AM = datetime(2026, 12, 10, 2, 0)
 
@@ -208,6 +208,48 @@ class Ringing(unittest.TestCase):
         self.assertEqual(self.engine._fired, {})
 
 
+class FetchSpan(unittest.TestCase):
+    """How much forecast to ask for.
+
+    A fixed 18-back-18-forward is fine at 4am and wrong at 9am, when the
+    window for tomorrow's alarm ends past the end of the data. CI caught
+    this as a test that passed overnight and failed after breakfast.
+    """
+
+    WINDOW = (datetime(2026, 12, 11, 20, 0), datetime(2026, 12, 12, 5, 40))
+
+    def test_the_request_always_reaches_the_window_end(self):
+        for hour in range(0, 24):
+            now = datetime(2026, 12, 11, hour, 11)
+            window = self.WINDOW
+            if window[1] <= now:
+                continue
+            _past, ahead = fetch_span(window, now)
+            reach = now + timedelta(hours=ahead)
+            with self.subTest(hour=hour):
+                self.assertGreaterEqual(reach, window[1])
+
+    def test_the_request_always_reaches_the_window_start(self):
+        for hour in range(0, 24):
+            now = datetime(2026, 12, 12, hour, 11)
+            past, _ahead = fetch_span(self.WINDOW, now)
+            with self.subTest(hour=hour):
+                self.assertLessEqual(now - timedelta(hours=past),
+                                     self.WINDOW[0])
+
+    def test_it_stays_inside_what_a_provider_will_serve(self):
+        far = (datetime(2026, 1, 1, 20, 0), datetime(2027, 1, 1, 5, 40))
+        past, ahead = fetch_span(far, datetime(2026, 6, 1, 12, 0))
+        self.assertLessEqual(past, 48)
+        self.assertLessEqual(ahead, 48)
+
+    def test_it_never_asks_for_a_useless_sliver(self):
+        tight = (datetime(2026, 12, 11, 20, 0), datetime(2026, 12, 11, 20, 30))
+        past, ahead = fetch_span(tight, datetime(2026, 12, 11, 20, 10))
+        self.assertGreaterEqual(past, 6)
+        self.assertGreaterEqual(ahead, 6)
+
+
 class StatusLine(unittest.TestCase):
     def setUp(self):
         self.engine = build([Alarm(id="work", label="Work", hour=6, minute=30,
@@ -250,6 +292,7 @@ def suite():
         loader.loadTestsFromTestCase(Checking),
         loader.loadTestsFromTestCase(Targets),
         loader.loadTestsFromTestCase(Ringing),
+        loader.loadTestsFromTestCase(FetchSpan),
         loader.loadTestsFromTestCase(StatusLine),
     ])
 

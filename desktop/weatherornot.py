@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core import __version__, alarmsound, config
 from core.decide import decide
-from core.engine import Engine, thresholds_from
+from core.engine import Engine, fetch_span, thresholds_from
 from core.weather import WeatherError, fetch_conditions, get_provider
 
 
@@ -47,8 +47,10 @@ def run_check(settings, window):
     """Fetch the forecast and decide. Never raises."""
     try:
         provider = get_provider(settings.provider)
+        past_hours, forecast_hours = fetch_span(window)
         samples = provider.fetch(settings.latitude, settings.longitude,
-                                 past_hours=18, forecast_hours=18)
+                                 past_hours=past_hours,
+                                 forecast_hours=forecast_hours)
         return decide(samples, window[0], window[1],
                       thresholds_from(settings), data_ok=True)
     except WeatherError as exc:

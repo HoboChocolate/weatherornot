@@ -243,6 +243,25 @@ class Engine:
         return "Checking the forecast"
 
 
+def fetch_span(window: Tuple[datetime, datetime],
+               now: Optional[datetime] = None,
+               minimum: int = 6, maximum: int = 48) -> Tuple[int, int]:
+    """How many hours of forecast to ask for, either side of now.
+
+    A fixed "18 back, 18 forward" is fine at 4am and wrong at 9am: the
+    overnight window for tomorrow's alarm then ends beyond the data, and
+    the rules get asked to judge hours nobody fetched. So size the request
+    from the window itself, with an hour's slack at each end, clamped to
+    what the provider will serve.
+    """
+    now = now or datetime.now()
+    start, end = window
+    past = int((now - start).total_seconds() // 3600) + 2
+    ahead = int((end - now).total_seconds() // 3600) + 2
+    return (max(minimum, min(maximum, past)),
+            max(minimum, min(maximum, ahead)))
+
+
 def _clock(when: datetime) -> str:
     hour = when.hour % 12 or 12
     return "%d:%02d %s" % (hour, when.minute, "am" if when.hour < 12 else "pm")
