@@ -44,9 +44,14 @@ translation rather than a fresh design.
 
 | Platform | State |
 |----------|-------|
-| Linux desktop (Python/Tk) | working — this repo |
-| Android | planned — see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Linux desktop (Python/Tk) | working — `desktop/` |
+| Android | logic ported to Kotlin, app not built yet — `android/` |
 | iOS | planned — needs iOS 26 (AlarmKit) plus a small push server |
+
+The Python in `desktop/` is the reference implementation. The Kotlin port
+is checked against it by a generated conformance suite, so the phone and
+the laptop can't quietly disagree about whether it snowed — see
+[android/README.md](android/README.md).
 
 ## Running it
 
@@ -122,6 +127,8 @@ Two things the design insists on:
 RULES.md                  the decision spec - the real source of truth
 docs/ARCHITECTURE.md      the mobile plan, and why iOS is the hard one
 service/                  systemd daemon, autostart, rtcwake notes
+tools/                    generates the Kotlin conformance suite
+android/                  the Kotlin port of core/, and the app to come
 desktop/
   weatherornot.py         entry point and the command-line modes
   core/                   no GUI anywhere in here, all of it tested
