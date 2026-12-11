@@ -39,3 +39,9 @@ Pods/
 node_modules/
 .wrangler/
 .dev.vars
+
+# Gradle / Kotlin (android/)
+.gradle/
+android/build/
+android/core/build/
+*.class
