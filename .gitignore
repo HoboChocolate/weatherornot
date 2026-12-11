@@ -45,3 +45,5 @@ node_modules/
 android/build/
 android/core/build/
 *.class
+# Kotlin 2.x writes session files here on every Gradle sync
+.kotlin/
