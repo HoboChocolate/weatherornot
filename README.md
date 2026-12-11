@@ -1,5 +1,7 @@
 # Weather Or Not
 
+[![tests](https://github.com/HoboChocolate/weatherornot/actions/workflows/tests.yml/badge.svg)](https://github.com/HoboChocolate/weatherornot/actions/workflows/tests.yml)
+
 A clock app whose alarm **wakes you earlier only if it snowed or iced over
 overnight** — so you get the extra time to clear the car and bundle the kids,
 and you keep the sleep on the mornings you don't need it.

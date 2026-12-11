@@ -434,7 +434,9 @@ TEMPLATE = '''// GENERATED FILE - do not edit by hand.
 // If a rule in RULES.md changes: change the Python, regenerate this file,
 // then make the Kotlin pass again.
 //
-// Generated from desktop/core at commit time %(stamp)s
+// Regenerate with:  python3 tools/make_parity_vectors.py
+// Deliberately no timestamp in here: CI checks that re-running the
+// generator produces no diff, and a date would break that every midnight.
 
 package com.hobochocolate.weatherornot.core
 
@@ -533,7 +535,6 @@ object ParityVectors {
 def main() -> int:
     durations, countdown, stopwatch = timer_cases()
     body = TEMPLATE % {
-        "stamp": datetime.now().strftime("%Y-%m-%d"),
         "moon": ",\n".join(moon_cases()),
         "decide": ",\n".join(decide_cases()),
         "alarms": ",\n".join(alarm_cases()),

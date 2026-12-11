@@ -107,6 +107,11 @@ python3 ../tools/make_parity_vectors.py
 Never hand-edit `ParityVectors.kt`. If a vector looks wrong, the Python is
 wrong — fix it there, regenerate, and both platforms move together.
 
+CI enforces this: a job regenerates the vectors from the Python on every
+push and fails if the committed file differs. Without that check, someone
+could change a rule in the Python, leave the vectors stale, and the Kotlin
+would keep passing against yesterday's answers.
+
 ## What is ported
 
 Everything in `desktop/core` that is pure logic:
