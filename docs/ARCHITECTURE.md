@@ -146,15 +146,18 @@ a database of where people sleep and when they wake is not a thing to keep.
 
 | Phase | What | Needs |
 |-------|------|-------|
-| 0 | Linux desktop app: clock app, rules locked down, 148 tests | done |
-| 1 | Android app, on-device checks, no server | Kotlin port of `core/` |
+| 0 | Linux desktop app: clock app, rules locked down, 208 tests | done |
+| 1a | Kotlin port of `core/`, proved against the Python | done - `android/` |
+| 1b | Android app: `:app` module, AlarmManager, Compose UI | next |
 | 2 | Cloudflare Worker + D1 + APNs | TypeScript port of the rules |
 | 3 | iOS app on AlarmKit | Swift port, iOS 26 minimum |
 | 4 | Polish: widgets, school-closure feeds, shared household alarms | |
 
-Phase 1 is now mostly a translation job. `core/` has no GUI and no platform
-calls in it, the screens are already laid out for a phone, and the tests say
-what correct behaviour is.
+The translation itself is done: `android/core` is the Kotlin port, and
+`tools/make_parity_vectors.py` generates a conformance suite that holds it
+to the Python's answers - 525 checks across 120 cases. What is left of
+phase 1 is Android proper: the `:app` module, AlarmManager wiring, and the
+screens in Compose.
 
 ## Costs, if it goes to the stores
 

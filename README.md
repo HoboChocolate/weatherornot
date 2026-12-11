@@ -148,7 +148,7 @@ desktop/
     weatherart.py         the animated weather scene
     screens.py            the five screens
     app.py                the phone shell and the clock
-  tests/                  148 tests, including the whole UI headlessly
+  tests/                  208 tests, including the whole UI headlessly
 ```
 
 ### About those UI tests
