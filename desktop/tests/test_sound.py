@@ -152,6 +152,8 @@ class AlarmLifecycle(unittest.TestCase):
         self.assertTrue(self.alarm.ringing)
 
     def test_temporary_files_are_cleaned_up(self):
+        if sound.find_player() is None:
+            self.skipTest("no audio player here; the bell fallback writes no files")
         self.alarm.start()
         time.sleep(0.2)
         made = list(self.alarm._files)

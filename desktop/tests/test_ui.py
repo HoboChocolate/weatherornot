@@ -34,13 +34,24 @@ from core.decide import Decision, HourSample  # noqa: E402
 from core.engine import Target  # noqa: E402
 
 
-def _fake_forecast(self, latitude, longitude, **kw):
-    base = datetime.now().replace(minute=0, second=0, microsecond=0) \
-        - timedelta(hours=12)
+def _fake_forecast(self, latitude, longitude, past_hours=18,
+                   forecast_hours=18, **kw):
+    """Snow across a wide fixed span, so no test depends on the clock.
+
+    Deriving the span from past_hours/forecast_hours looked tidier but tied
+    the stub to whatever window the engine happened to compute, which moves
+    with the hour and the day of the week - a 6:30 Mon-Fri alarm checked on
+    a Friday morning is next due on Monday. This just covers three days
+    back and five forward, which overlaps any window the engine can
+    produce, and leaves the real range-limit behaviour to be asserted
+    explicitly where that is the point.
+    """
+    base = (datetime.now().replace(minute=0, second=0, microsecond=0)
+            - timedelta(hours=72))
     return [HourSample(time=base + timedelta(hours=index), temperature_c=-4.0,
                        precipitation_mm=1.0, snowfall_cm=1.0,
                        snow_depth_cm=6.0, weather_code=75)
-            for index in range(30)]
+            for index in range(72 + 120)]
 
 
 def _fake_conditions(latitude, longitude, timeout=12.0):
@@ -559,11 +570,44 @@ class SettingsFlow(unittest.TestCase):
         self.assertIn("Could not reach", self.screen.place_status.cget("text"))
 
     def test_check_now_runs_a_forecast(self):
+        """Needs an alarm whose window is actually within forecast range.
+
+        The default alarm is Mon-Fri. Run this at 9am on a Friday and its
+        next occurrence is Monday, so the overnight window is ~68 hours
+        out - further than any hourly forecast reaches, and the honest
+        answer is "no overnight hours". That is the app being right, not
+        wrong, so the test has to set up the case it means to test.
+        """
+        self.app.engine.alarms = AlarmList([
+            Alarm(id="daily", label="Daily", hour=6, minute=30,
+                  days=list(range(7)), snow_aware=True,
+                  early_offset_minutes=30),
+        ])
+        self.app.engine.invalidate()
         self.screen._check_now()
         settle(self.app, until=lambda: self.app.engine.decision is not None)
-        self.assertIsNotNone(self.app.engine.decision)
+        decision = self.app.engine.decision
+        self.assertIsNotNone(decision)
+        self.assertTrue(decision.data_ok, decision.reasons)
         self.screen.on_tick(datetime.now())
         self.assertIn("snow", self.screen.forecast_text.cget("text").lower())
+
+    def test_an_alarm_too_far_off_to_forecast_says_so(self):
+        """A window days away cannot be judged, and must not pretend to be."""
+        from datetime import timedelta as _td
+        far = datetime.now() + _td(days=12)
+        self.app.engine.alarms = AlarmList([
+            Alarm(id="far", label="Far", hour=6, minute=30, days=[],
+                  dates=[far.date().isoformat()], snow_aware=True,
+                  early_offset_minutes=30),
+        ])
+        self.app.engine.invalidate()
+        self.screen._check_now()
+        settle(self.app, until=lambda: self.app.engine.decision is not None)
+        decision = self.app.engine.decision
+        self.assertIsNotNone(decision)
+        self.assertFalse(decision.trigger)
+        self.assertFalse(decision.data_ok)
 
     def test_fade_in_can_be_changed(self):
         from core.alarmsound import FADE_CHOICES

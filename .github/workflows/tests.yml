@@ -1,0 +1,106 @@
+# Both implementations, on every push.
+#
+# The project's whole bet is that the Python desktop app and the Kotlin
+# Android port give the same answers. That currently holds because someone
+# remembered to run two suites by hand. This makes it the machine's job.
+#
+# Three checks, and the third is the one that really matters:
+#   1. the Python reference suite
+#   2. the Kotlin conformance suite
+#   3. that the conformance vectors are still what the Python would generate
+#
+# Without 3, someone can change a rule in the Python, leave the committed
+# vectors stale, and the Kotlin keeps passing against yesterday's answers.
+
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push supersedes a running job on the same branch; no point burning
+# minutes on a commit nobody is waiting for any more.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Python reference suite
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.10 is what older Mint ships, 3.12 current Mint, 3.13 to catch
+        # breakage before a distro upgrade does.
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Run the suite
+        working-directory: desktop
+        # No network and no display needed: tests/faketk.py stands in for
+        # tkinter, and the weather calls are stubbed.
+        run: python weatherornot.py --selftest
+
+      - name: Check the app starts from the command line
+        working-directory: desktop
+        run: |
+          python weatherornot.py --version
+          python weatherornot.py --config
+          python weatherornot.py --alarms
+
+  android:
+    name: Kotlin conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Check the Kotlin against the Python's answers
+        working-directory: android
+        run: gradle --console=plain :core:parity
+
+  vectors-are-current:
+    name: Conformance vectors are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate from the Python and look for a diff
+        run: |
+          python3 tools/make_parity_vectors.py
+          if ! git diff --exit-code --stat; then
+            echo
+            echo "::error::The conformance vectors are stale."
+            echo "A rule changed in desktop/core but the vectors were not regenerated,"
+            echo "so the Kotlin is being checked against out-of-date answers."
+            echo
+            echo "Fix it with:"
+            echo "    python3 tools/make_parity_vectors.py"
+            echo "    cd android && ./run-parity.sh    # make the Kotlin agree"
+            echo "    git add -A && git commit"
+            exit 1
+          fi
+          echo "Vectors match a fresh run."

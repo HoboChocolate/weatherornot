@@ -237,6 +237,29 @@ class Engine(
     }
 }
 
+/**
+ * How many hours of forecast to ask for, either side of now.
+ *
+ * A fixed "18 back, 18 forward" is fine at 4am and wrong at 9am: the
+ * overnight window for tomorrow's alarm then ends beyond the data, and the
+ * rules get asked to judge hours nobody fetched. So size the request from
+ * the window itself, with an hour's slack at each end, clamped to what the
+ * provider will serve.
+ */
+fun fetchSpan(
+    window: Pair<LocalDateTime, LocalDateTime>,
+    now: LocalDateTime,
+    minimum: Int = 6,
+    maximum: Int = 48,
+): Pair<Int, Int> {
+    val past = (Duration.between(window.first, now).toHours() + 2).toInt()
+    val ahead = (Duration.between(now, window.second).toHours() + 2).toInt()
+    return Pair(
+        past.coerceIn(minimum, maximum),
+        ahead.coerceIn(minimum, maximum),
+    )
+}
+
 internal fun clockText(moment: LocalDateTime): String {
     val hour = if (moment.hour % 12 == 0) 12 else moment.hour % 12
     val half = if (moment.hour < 12) "am" else "pm"

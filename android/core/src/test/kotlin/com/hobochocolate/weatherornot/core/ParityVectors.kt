@@ -8,7 +8,9 @@
 // If a rule in RULES.md changes: change the Python, regenerate this file,
 // then make the Kotlin pass again.
 //
-// Generated from desktop/core at commit time 2026-12-10
+// Regenerate with:  python3 tools/make_parity_vectors.py
+// Deliberately no timestamp in here: CI checks that re-running the
+// generator produces no diff, and a date would break that every midnight.
 
 package com.hobochocolate.weatherornot.core
 
