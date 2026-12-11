@@ -1,3 +1,23 @@
+pluginManagement {
+    repositories {
+        // Maven Central, by its CDN hostname. Gradle's mavenCentral()
+        // shorthand resolves to repo.maven.apache.org, which some networks
+        // do not allow through; this is the same artifacts either way.
+        maven { url = uri("https://repo1.maven.org/maven2") }
+        mavenCentral()
+        google()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        maven { url = uri("https://repo1.maven.org/maven2") }
+        mavenCentral()
+        google()
+    }
+}
+
 rootProject.name = "weatherornot"
 
 include(":core")

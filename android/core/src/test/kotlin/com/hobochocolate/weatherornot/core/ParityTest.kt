@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 import kotlin.system.exitProcess
 
@@ -49,6 +50,17 @@ object ParityTest {
             )
         }
     }
+
+    /**
+     * LocalDateTime.toString() drops ":00" seconds; Python's isoformat here
+     * always writes them. Compare through one explicit format rather than
+     * letting a display convention look like a disagreement.
+     */
+    private val ISO_SECONDS: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+
+    private fun stamp(moment: LocalDateTime?): String? =
+        moment?.format(ISO_SECONDS)
 
     private fun utc(stamp: String): Instant =
         LocalDateTime.parse(stamp).toInstant(ZoneOffset.UTC)
@@ -118,9 +130,8 @@ object ParityTest {
             )
             val now = local(case.now)
             val where = "alarm [${case.label}]"
-            check("$where next", case.next, alarm.nextOccurrence(now)?.toString())
-            check("$where earliest", case.earliest,
-                alarm.earliestPossible(now)?.toString())
+            check("$where next", case.next, stamp(alarm.nextOccurrence(now)))
+            check("$where earliest", case.earliest, stamp(alarm.earliestPossible(now)))
             check("$where scheduleText", case.scheduleText, alarm.scheduleText())
             check("$where timeText", case.timeText,
                 alarm.timeText() + " " + alarm.meridiem())
@@ -153,9 +164,8 @@ object ParityTest {
             val window = engine.forecastWindow(now)
 
             val where = "engine [${case.label}]"
-            check("$where windowStart", case.windowStart,
-                window?.first?.toString())
-            check("$where windowEnd", case.windowEnd, window?.second?.toString())
+            check("$where windowStart", case.windowStart, stamp(window?.first))
+            check("$where windowEnd", case.windowEnd, stamp(window?.second))
 
             if (case.decisionSeverity != null && window != null) {
                 engine.noteDecision(
@@ -176,9 +186,9 @@ object ParityTest {
                 val actual = targets.getOrNull(index)
                 check("$where target[$index] id", expected.id, actual?.alarm?.id)
                 check("$where target[$index] normalAt", expected.normalAt,
-                    actual?.normalAt?.toString())
+                    stamp(actual?.normalAt))
                 check("$where target[$index] targetAt", expected.targetAt,
-                    actual?.targetAt?.toString())
+                    stamp(actual?.targetAt))
                 check("$where target[$index] early", expected.early, actual?.early)
             }
             check("$where statusLine", case.statusLine, engine.statusLine(now))

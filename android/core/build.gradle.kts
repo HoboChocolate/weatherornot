@@ -1,14 +1,27 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     kotlin("jvm")
 }
 
+// Target Java 17 bytecode - what Android's toolchain expects - but compile
+// with whatever JDK (17 or newer) happens to be installed. Pinning a
+// toolchain instead would make the build fail on a machine that has 21 and
+// not 17, which helps nobody.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 kotlin {
-    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
 }
 
 sourceSets {
-    main { kotlin.srcDirs("src/main/kotlin") }
-    test { kotlin.srcDirs("src/test/kotlin") }
+    main { java.srcDirs("src/main/kotlin") }
+    test { java.srcDirs("src/test/kotlin") }
 }
 
 /**

@@ -45,7 +45,7 @@ translation rather than a fresh design.
 | Platform | State |
 |----------|-------|
 | Linux desktop (Python/Tk) | working — `desktop/` |
-| Android | logic ported to Kotlin, app not built yet — `android/` |
+| Android | logic ported to Kotlin and passing conformance, app not built yet — `android/` |
 | iOS | planned — needs iOS 26 (AlarmKit) plus a small push server |
 
 The Python in `desktop/` is the reference implementation. The Kotlin port

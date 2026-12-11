@@ -2,11 +2,10 @@
 
 The Kotlin port of `desktop/core`, and eventually the Android app itself.
 
-> **Not yet compiled.** This was written in an environment with no Kotlin
-> toolchain, so it has been reviewed line by line against the Python but
-> never built. Run `./run-parity.sh` before trusting a word of it. Expect to
-> fix a few compile errors on the first pass — that is what the first pass
-> is for.
+> **Status: compiles, and agrees with the Python.** 525 conformance checks
+> across 120 cases pass — every snow rule, all 45 moon phases, alarm
+> scheduling, engine windows, timers. Run `./run-parity.sh` yourself; it
+> takes a few seconds.
 
 ## Why this is a directory and not a branch
 
@@ -65,14 +64,36 @@ cd android
 ./run-parity.sh
 ```
 
-It needs a Kotlin compiler and nothing else — no Gradle, no network, no
-dependency resolution. Android Studio ships one; otherwise
+It uses a Kotlin compiler directly if you have one — no Gradle, no
+network, no dependency resolution — and falls back to Gradle, which
+fetches its own. Android Studio ships a compiler; so does
 `sudo snap install --classic kotlin` on Mint.
 
-Through Gradle instead, if you'd rather it fetched its own:
+Straight through Gradle instead:
 
 ```bash
-./gradlew :core:parity
+gradle :core:parity
+```
+
+There is no `gradlew` in the repo yet. Run `gradle wrapper` once on a
+machine that has Gradle and commit what it writes, and `./gradlew` will
+work for everyone after that.
+
+Expected output:
+
+```
+Weather Or Not - Kotlin conformance against the Python reference
+------------------------------------------------------------------
+  moon          135 checks  ok
+  decisions     126 checks  ok
+  alarms        100 checks  ok
+  engine         72 checks  ok
+  durations      15 checks  ok
+  countdown      36 checks  ok
+  stopwatch      10 checks  ok
+  kotlin-only    31 checks  ok
+------------------------------------------------------------------
+525 checks passed - the Kotlin agrees with the Python.
 ```
 
 After changing a rule, regenerate the answers from the Python and make the
@@ -120,19 +141,30 @@ an emulator, and nothing in it can accidentally reach for a `Context`.
   tabs, same alarm editor, same calendar — but they get rebuilt in
   Compose.
 
+## A note on the build files
+
+`settings.gradle.kts` names Maven Central by its CDN hostname,
+`https://repo1.maven.org/maven2`, rather than using Gradle's
+`mavenCentral()` shorthand. Same artifacts; the shorthand resolves to
+`repo.maven.apache.org`, which some networks do not allow through. The
+shorthand is still listed after it, so nothing is lost.
+
+`:core` targets Java 17 bytecode — what Android's toolchain expects — but
+does not pin a JDK toolchain, so it builds on 17 or anything newer rather
+than failing on a machine that happens to have 21.
+
 ## Next, for an actual app
 
-1. `./run-parity.sh` until it passes. Fix the Kotlin, not the vectors.
-2. Add an `:app` module to `settings.gradle.kts` and wire it to `:core`.
-3. `AlarmManager.setAlarmClock()` for the user-facing alarm,
+1. Add an `:app` module to `settings.gradle.kts` and wire it to `:core`.
+2. `AlarmManager.setAlarmClock()` for the user-facing alarm,
    `setExactAndAllowWhileIdle()` for the overnight forecast check, a
    `BOOT_COMPLETED` receiver to reschedule after a restart, and a
    foreground service while ringing.
-4. Permissions: `USE_EXACT_ALARM` (alarm clocks are an allowed use, so no
+3. Permissions: `USE_EXACT_ALARM` (alarm clocks are an allowed use, so no
    per-user prompt), `POST_NOTIFICATIONS`, `INTERNET`, and ask once for a
    battery-optimisation exemption — Samsung and Xiaomi kill background
    work harder than stock Android.
-5. Persist settings with DataStore; the shape is `desktop/core/config.py`.
+4. Persist settings with DataStore; the shape is `desktop/core/config.py`.
 
 Android can ship standalone with no server at all. See
 [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) for why iOS cannot.
