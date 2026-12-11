@@ -93,7 +93,7 @@ check the weather.
 ```bash
 ./weatherornot.py --check-now   # real forecast, full verdict, what would ring
 ./weatherornot.py --alarms      # every alarm and when it next goes off
-./weatherornot.py --selftest    # 212 tests, no network needed
+./weatherornot.py --selftest    # 213 tests, no network needed
 ./weatherornot.py --daemon      # headless mode, straight to the terminal
 ./weatherornot.py --config      # where settings and the decision log live
 ```
@@ -150,7 +150,7 @@ desktop/
     weatherart.py         the animated weather scene
     screens.py            the five screens
     app.py                the phone shell and the clock
-  tests/                  212 tests, including the whole UI headlessly
+  tests/                  213 tests, including the whole UI headlessly
 ```
 
 ### About those UI tests
