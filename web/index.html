@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Or Not — the snow alarm, in your browser</title>
+<meta name="description" content="An alarm clock that wakes you earlier only if it snowed or iced over overnight. Type in your town and see what it would decide tonight.">
+<meta name="color-scheme" content="dark light">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1419'/%3E%3Ccircle cx='16' cy='18' r='8' fill='none' stroke='%234FB3F0' stroke-width='2'/%3E%3Cpath d='M16 18V13M16 18h4' stroke='%234FB3F0' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 8 6 5M23 8l3-3' stroke='%234FB3F0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="app.css">
+</head>
+
+<body>
+
+<div class="phone" id="phone" data-theme="dark">
+
+  <!-- ===================== top bar ===================== -->
+  <header class="bar">
+    <h1 class="bar__title" id="screenTitle">Alarm</h1>
+    <span class="bar__clock" id="headerClock">--:--</span>
+  </header>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- ===================== screens ===================== -->
+  <main class="body" id="body">
+
+    <!-- ---------- ALARM ---------- -->
+    <section class="screen is-on" data-screen="alarm">
+
+      <div class="scroll">
+        <div class="card status" id="statusCard">
+          <div class="status__time" id="nextTime">--:--</div>
+          <div class="status__label" id="nextLabel">No alarms set</div>
+          <div class="status__state" id="statusLine"></div>
+          <div class="status__reason" id="statusReason"></div>
+        </div>
+
+        <div class="rowhead">
+          <span>ALARMS</span>
+          <button class="chip chip--tonal" type="button" id="addAlarm">+ New</button>
+        </div>
+        <div id="alarmList"></div>
+
+        <figure class="art" id="art">
+          <svg class="art__svg" id="artSvg" viewBox="0 0 330 118"
+               preserveAspectRatio="none" role="img"
+               aria-label="Current weather where you are"></svg>
+        </figure>
+
+        <p class="fineprint" id="locationNote"></p>
+      </div>
+
+      <!-- alarm editor, pushed over the list like a phone does -->
+      <div class="editor" data-editor hidden>
+        <div class="editor__bar">
+          <button class="chip chip--ghost" type="button" data-editor-back>Back</button>
+          <span class="editor__title" id="editorTitle">Edit alarm</span>
+          <button class="chip chip--ghost chip--danger" type="button" data-editor-delete>Delete</button>
+        </div>
+        <div class="scroll">
+
+          <div class="picker" id="timePicker"></div>
+
+          <div class="card">
+            <label class="lab" for="alarmLabel">Label</label>
+            <input class="text" id="alarmLabel" type="text" maxlength="24"
+                   autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="card">
+            <span class="lab">Repeat</span>
+            <div class="days" id="dayPicker"></div>
+            <div class="chips" id="dayPresets"></div>
+          </div>
+
+          <div class="card">
+            <span class="lab">Specific dates</span>
+            <p class="hint">Tap a day for a one-off, on top of the repeat above.</p>
+            <div class="cal" id="calendar"></div>
+          </div>
+
+          <div class="card">
+            <div class="switchrow">
+              <span>Wake early when it snows</span>
+              <button class="switch" type="button" id="snowSwitch"
+                      role="switch" aria-checked="true"><i></i></button>
+            </div>
+            <label class="lab lab--spaced" id="offsetLabel" for="offsetSlider"></label>
+            <input class="slider" id="offsetSlider" type="range"
+                   min="5" max="120" step="5">
+          </div>
+
+          <div class="card">
+            <span class="lab">Sound</span>
+            <p class="hint">Tap to hear it.</p>
+            <div class="chips" id="toneChips"></div>
+            <span class="lab lab--spaced">Snooze</span>
+            <div class="seg" id="snoozeSeg"></div>
+          </div>
+
+          <div class="spacer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- TIMER ---------- -->
+    <section class="screen" data-screen="timer">
+      <div class="stack">
+        <div id="timerIdle">
+          <div class="picker picker--duration" id="durationPicker"></div>
+          <div class="chips chips--center" id="timerPresets"></div>
+        </div>
+        <div id="timerRunning" hidden>
+          <div class="ring">
+            <svg viewBox="0 0 250 250" class="ring__svg">
+              <circle class="ring__track" cx="125" cy="125" r="114"></circle>
+              <circle class="ring__fill" id="ringFill" cx="125" cy="125" r="114"
+                      transform="rotate(-90 125 125)"></circle>
+            </svg>
+            <div class="ring__face">
+              <span class="ring__time" id="ringTime">0:00</span>
+              <span class="ring__sub" id="ringSub"></span>
+            </div>
+          </div>
+          <p class="center dim" id="timerEnds"></p>
+        </div>
+        <div class="controls">
+          <button class="round round--secondary" type="button" id="timerCancel"
+                  aria-label="Cancel timer">&#10005;</button>
+          <button class="round round--primary round--big" type="button" id="timerMain"
+                  aria-label="Start or pause timer">&#9654;</button>
+          <button class="round round--secondary round--wide" type="button" id="timerAdd">+1 min</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- STOPWATCH ---------- -->
+    <section class="screen" data-screen="stopwatch">
+      <div class="stack">
+        <div class="bigtime" id="swTime">0:00.0</div>
+        <div class="center dim" id="swSub">Ready</div>
+        <div class="controls">
+          <button class="round round--secondary" type="button" id="swLap">&#9873;</button>
+          <button class="round round--primary round--big" type="button" id="swMain"
+                  aria-label="Start or stop stopwatch">&#9654;</button>
+        </div>
+        <div class="scroll scroll--laps"><div id="lapList"></div></div>
+      </div>
+    </section>
+
+    <!-- ---------- WORLD ---------- -->
+    <section class="screen" data-screen="world">
+      <div class="scroll">
+        <div class="rowhead">
+          <span>CITIES</span>
+          <button class="chip chip--ghost" type="button" id="worldEdit">Edit</button>
+        </div>
+        <div id="worldList"></div>
+        <div class="card">
+          <label class="lab" for="citySearch">Add a city</label>
+          <input class="text" id="citySearch" type="text" autocomplete="off"
+                 placeholder="Paris">
+          <div class="chips" id="citySuggestions"></div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SETTINGS ---------- -->
+    <section class="screen" data-screen="settings">
+      <div class="scroll">
+
+        <p class="sect">APPEARANCE</p>
+        <div class="card">
+          <div class="switchrow"><span>Theme</span><div class="seg" id="themeSeg"></div></div>
+          <div class="switchrow"><span>24-hour clock</span>
+            <button class="switch" type="button" id="hourSwitch" role="switch"><i></i></button>
+          </div>
+          <div class="switchrow"><span>Units</span><div class="seg" id="unitSeg"></div></div>
+          <div class="switchrow"><span>Animate the weather</span>
+            <button class="switch" type="button" id="animSwitch" role="switch"><i></i></button>
+          </div>
+        </div>
+
+        <p class="sect">LOCATION</p>
+        <div class="card">
+          <div class="place" id="placeName">Billings, Montana</div>
+          <div class="hint" id="placeCoords"></div>
+          <div class="findrow">
+            <input class="text" id="placeSearch" type="text" autocomplete="off"
+                   placeholder="Your town">
+            <button class="chip chip--tonal" type="button" id="placeFind">Find</button>
+          </div>
+          <p class="hint" id="placeStatus"></p>
+          <div class="chips" id="placeOptions"></div>
+        </div>
+
+        <p class="sect">SNOW RULES</p>
+        <div class="card">
+          <label class="lab" id="thresholdLabel" for="thresholdSlider"></label>
+          <input class="slider" id="thresholdSlider" type="range"
+                 min="0.1" max="4" step="0.1">
+          <div class="switchrow"><span>Ice alone is enough</span>
+            <button class="switch" type="button" id="iceSwitch" role="switch"><i></i></button>
+          </div>
+          <div class="switchrow"><span>More time when it's heavier</span>
+            <button class="switch" type="button" id="scaleSwitch" role="switch"><i></i></button>
+          </div>
+          <div class="switchrow"><span>No forecast? Wake early anyway</span>
+            <button class="switch" type="button" id="failSwitch" role="switch"><i></i></button>
+          </div>
+        </div>
+
+        <p class="sect">SOUND</p>
+        <div class="card">
+          <label class="lab" id="volumeLabel" for="volumeSlider"></label>
+          <input class="slider" id="volumeSlider" type="range" min="10" max="100" step="5">
+          <span class="lab lab--spaced">Fade in</span>
+          <p class="hint">Start quiet and climb to full volume over this long.</p>
+          <div class="seg" id="fadeSeg"></div>
+          <button class="wide" type="button" id="testSound">Test the alarm sound</button>
+        </div>
+
+        <p class="sect">FORECAST</p>
+        <div class="card">
+          <p class="hint" id="forecastText"></p>
+          <button class="wide wide--primary" type="button" id="checkNow">Check the forecast now</button>
+        </div>
+
+        <p class="sect">ABOUT</p>
+        <div class="card about">
+          <p><strong>Weather Or Not</strong> — an alarm clock that wakes you
+             earlier only when it snowed.</p>
+          <p class="hint">Idea: Ryan. Direction: Randolph J Johnson. Code: Claude.</p>
+          <p class="hint">This browser version runs the same rules as the
+             desktop app, checked against the same conformance suite.
+             <a href="https://github.com/HoboChocolate/weatherornot">Source on GitHub</a>.</p>
+          <button class="wide" type="button" id="resetAll">Forget everything and start over</button>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== tab bar ===================== -->
+  <nav class="tabs" id="tabs"></nav>
+
+  <!-- ===================== ringing ===================== -->
+  <div class="ring-over" id="ringOver" hidden>
+    <div class="ring-over__inner">
+      <div class="ring-over__badge" id="ringBadge"></div>
+      <h2 id="ringTitle">Good morning</h2>
+      <p class="dim" id="ringLabel"></p>
+      <div class="ring-over__clock" id="ringClock">--:--</div>
+      <div id="ringWhy"></div>
+      <div class="ring-over__buttons">
+        <button class="wide" type="button" id="ringSnooze">Snooze</button>
+        <button class="wide wide--primary" type="button" id="ringDismiss">I'm up</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="caveat" id="caveat">
+  <strong>A browser tab is not a real alarm clock.</strong> This one only
+  rings while the page is open, and browsers slow down background tabs. The
+  <a href="https://github.com/HoboChocolate/weatherornot">desktop version</a>
+  is the one to sleep on. Everything else here is real: live forecast, the
+  same snow rules, and your settings kept on this device.
+</p>
+
+<noscript>
+  <p class="caveat">Weather Or Not needs JavaScript. It has no server to fall
+  back on — everything runs in your browser.</p>
+</noscript>
+
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

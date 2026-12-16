@@ -1,0 +1,2824 @@
+{
+ "moon": [
+  {
+   "instant": "2026-12-01T06:08:00",
+   "lit": 0.50163,
+   "name": "Last quarter",
+   "waxing": false
+  },
+  {
+   "instant": "2026-12-09T00:51:00",
+   "lit": 2e-06,
+   "name": "New moon",
+   "waxing": false
+  },
+  {
+   "instant": "2026-12-17T05:42:00",
+   "lit": 0.501513,
+   "name": "First quarter",
+   "waxing": true
+  },
+  {
+   "instant": "2026-12-24T01:28:00",
+   "lit": 0.999995,
+   "name": "Full moon",
+   "waxing": false
+  },
+  {
+   "instant": "2026-12-30T18:59:00",
+   "lit": 0.50057,
+   "name": "Last quarter",
+   "waxing": false
+  },
+  {
+   "instant": "2026-01-03T12:00:00",
+   "lit": 0.999916,
+   "name": "Full moon",
+   "waxing": true
+  },
+  {
+   "instant": "2026-01-12T19:00:00",
+   "lit": 0.302708,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-01-22T02:00:00",
+   "lit": 0.108504,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-01-31T09:00:00",
+   "lit": 0.968279,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-02-09T16:00:00",
+   "lit": 0.48789,
+   "name": "Last quarter",
+   "waxing": false
+  },
+  {
+   "instant": "2026-02-18T23:00:00",
+   "lit": 0.024755,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-02-28T06:00:00",
+   "lit": 0.877622,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-03-09T13:00:00",
+   "lit": 0.674112,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-03-18T20:00:00",
+   "lit": 0.000573,
+   "name": "New moon",
+   "waxing": true
+  },
+  {
+   "instant": "2026-03-28T03:00:00",
+   "lit": 0.748553,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-04-06T10:00:00",
+   "lit": 0.831747,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-04-15T17:00:00",
+   "lit": 0.04274,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-04-25T00:00:00",
+   "lit": 0.597843,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-05-04T07:00:00",
+   "lit": 0.940998,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-05-13T14:00:00",
+   "lit": 0.144644,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-05-22T21:00:00",
+   "lit": 0.436881,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-06-01T04:00:00",
+   "lit": 0.994378,
+   "name": "Full moon",
+   "waxing": false
+  },
+  {
+   "instant": "2026-06-10T11:00:00",
+   "lit": 0.286238,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-06-19T18:00:00",
+   "lit": 0.277818,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-06-29T01:00:00",
+   "lit": 0.991588,
+   "name": "Full moon",
+   "waxing": true
+  },
+  {
+   "instant": "2026-07-08T08:00:00",
+   "lit": 0.443697,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-07-17T15:00:00",
+   "lit": 0.138686,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-07-26T22:00:00",
+   "lit": 0.933838,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-08-05T05:00:00",
+   "lit": 0.599687,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-08-14T12:00:00",
+   "lit": 0.040923,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-08-23T19:00:00",
+   "lit": 0.823477,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-09-02T02:00:00",
+   "lit": 0.744856,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-09-11T09:00:00",
+   "lit": 0.000649,
+   "name": "New moon",
+   "waxing": false
+  },
+  {
+   "instant": "2026-09-20T16:00:00",
+   "lit": 0.668706,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-09-29T23:00:00",
+   "lit": 0.870896,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-10-09T06:00:00",
+   "lit": 0.022361,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-10-18T13:00:00",
+   "lit": 0.487806,
+   "name": "First quarter",
+   "waxing": true
+  },
+  {
+   "instant": "2026-10-27T20:00:00",
+   "lit": 0.962908,
+   "name": "Waning gibbous",
+   "waxing": false
+  },
+  {
+   "instant": "2026-11-06T03:00:00",
+   "lit": 0.100797,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-11-15T10:00:00",
+   "lit": 0.307149,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-11-24T17:00:00",
+   "lit": 0.999931,
+   "name": "Full moon",
+   "waxing": false
+  },
+  {
+   "instant": "2026-12-04T00:00:00",
+   "lit": 0.226793,
+   "name": "Waning crescent",
+   "waxing": false
+  },
+  {
+   "instant": "2026-12-13T07:00:00",
+   "lit": 0.153537,
+   "name": "Waxing crescent",
+   "waxing": true
+  },
+  {
+   "instant": "2026-12-22T14:00:00",
+   "lit": 0.966629,
+   "name": "Waxing gibbous",
+   "waxing": true
+  },
+  {
+   "instant": "2026-12-31T21:00:00",
+   "lit": 0.389301,
+   "name": "Waning crescent",
+   "waxing": false
+  }
+ ],
+ "decisions": [
+  {
+   "label": "clear night",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -5.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "cold but dry",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -20.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 1
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "rain above freezing",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": 6.0,
+     "precipMm": 2.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 61
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "light snow over the threshold",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 1.2,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -3.0,
+     "precipMm": 0.3,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "light",
+   "extraMinutes": 0,
+   "totalSnowCm": 1.2,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "heavy snow",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "heavy",
+   "extraMinutes": 20,
+   "totalSnowCm": 10.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "moderate snow",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -4.0,
+     "precipMm": 0.4,
+     "snowCm": 0.25,
+     "depthCm": null,
+     "code": 73
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "moderate",
+   "extraMinutes": 10,
+   "totalSnowCm": 2.5,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "freezing rain alone",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 67
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "moderate",
+   "extraMinutes": 10,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": true,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "freezing rain with ice rule off",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 67
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -1.0,
+     "precipMm": 0.5,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 0
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": false,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": true,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "ice plus snow",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 66
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -2.0,
+     "precipMm": 0.6,
+     "snowCm": 0.3,
+     "depthCm": null,
+     "code": 71
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "heavy",
+   "extraMinutes": 20,
+   "totalSnowCm": 3.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": true,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "glaze with no snow code",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.6,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -0.5,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 51
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "light",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "deepening snowpack",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 5.0,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 5.3,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 5.6,
+     "code": 0
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 5.9,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 6.2,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 6.5,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 6.8,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 7.1,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 7.4,
+     "code": 0
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -6.0,
+     "precipMm": 0.0,
+     "snowCm": 0.0,
+     "depthCm": 7.7,
+     "code": 0
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "light",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 2.7,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "a dusting under the threshold",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.7,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "light",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.7,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "snow outside the window",
+   "hours": [
+    {
+     "time": "2026-12-09T10:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 4.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T11:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 4.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T12:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 4.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T13:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 4.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T14:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 4.0,
+     "depthCm": null,
+     "code": 75
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 0
+  },
+  {
+   "label": "all fields missing",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": null,
+     "precipMm": null,
+     "snowCm": null,
+     "depthCm": null,
+     "code": null
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": null,
+     "precipMm": null,
+     "snowCm": null,
+     "depthCm": null,
+     "code": null
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": null,
+     "precipMm": null,
+     "snowCm": null,
+     "depthCm": null,
+     "code": null
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": null,
+     "precipMm": null,
+     "snowCm": null,
+     "depthCm": null,
+     "code": null
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": null,
+     "precipMm": null,
+     "snowCm": null,
+     "depthCm": null,
+     "code": null
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": null,
+     "precipMm": null,
+     "snowCm": null,
+     "depthCm": null,
+     "code": null
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 6
+  },
+  {
+   "label": "quarter inch threshold",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.7,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -3.0,
+     "precipMm": null,
+     "snowCm": 0.0,
+     "depthCm": null,
+     "code": 71
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 0.635,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "light",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.7,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "heavy snow without scaling",
+   "hours": [
+    {
+     "time": "2026-12-09T20:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T21:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T22:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-09T23:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T00:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T01:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T02:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T03:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T04:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    },
+    {
+     "time": "2026-12-10T05:00:00",
+     "tempC": -4.0,
+     "precipMm": 1.0,
+     "snowCm": 1.0,
+     "depthCm": null,
+     "code": 75
+    }
+   ],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 0,
+    "heavyBonus": 0
+   },
+   "dataOk": true,
+   "trigger": true,
+   "severity": "heavy",
+   "extraMinutes": 0,
+   "totalSnowCm": 10.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 10
+  },
+  {
+   "label": "fetch failed",
+   "hours": [],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": false,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": false,
+   "trigger": false,
+   "severity": "none",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 0
+  },
+  {
+   "label": "fetch failed, wake anyway",
+   "hours": [],
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "thresholds": {
+    "snowCm": 1.0,
+    "iceAlone": true,
+    "wakeOnFailure": true,
+    "moderateBonus": 10,
+    "heavyBonus": 20
+   },
+   "dataOk": false,
+   "trigger": true,
+   "severity": "light",
+   "extraMinutes": 0,
+   "totalSnowCm": 0.0,
+   "depthChangeCm": 0.0,
+   "iceSeen": false,
+   "hoursConsidered": 0
+  }
+ ],
+ "alarms": [
+  {
+   "label": "weekday repeat, later today",
+   "hour": 6,
+   "minute": 30,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T06:30:00",
+   "earliest": "2026-12-10T06:00:00",
+   "scheduleText": "Mon-Fri",
+   "timeText": "6:30 AM"
+  },
+  {
+   "label": "weekday repeat, already gone",
+   "hour": 2,
+   "minute": 0,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-11T02:00:00",
+   "earliest": "2026-12-11T01:30:00",
+   "scheduleText": "Mon-Fri",
+   "timeText": "2:00 AM"
+  },
+  {
+   "label": "weekend only",
+   "hour": 9,
+   "minute": 0,
+   "days": [
+    5,
+    6
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-12T09:00:00",
+   "earliest": "2026-12-12T08:30:00",
+   "scheduleText": "Weekends",
+   "timeText": "9:00 AM"
+  },
+  {
+   "label": "every day",
+   "hour": 7,
+   "minute": 15,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T07:15:00",
+   "earliest": "2026-12-10T06:45:00",
+   "scheduleText": "Every day",
+   "timeText": "7:15 AM"
+  },
+  {
+   "label": "single date",
+   "hour": 4,
+   "minute": 15,
+   "days": [],
+   "dates": [
+    "2026-12-24"
+   ],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-24T04:15:00",
+   "earliest": "2026-12-24T03:45:00",
+   "scheduleText": "Dec 24",
+   "timeText": "4:15 AM"
+  },
+  {
+   "label": "date sooner than repeat",
+   "hour": 5,
+   "minute": 0,
+   "days": [
+    0
+   ],
+   "dates": [
+    "2026-12-11"
+   ],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-11T05:00:00",
+   "earliest": "2026-12-11T04:30:00",
+   "scheduleText": "Mon  -  Dec 11",
+   "timeText": "5:00 AM"
+  },
+  {
+   "label": "repeat sooner than date",
+   "hour": 5,
+   "minute": 0,
+   "days": [
+    4
+   ],
+   "dates": [
+    "2026-12-25"
+   ],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-11T05:00:00",
+   "earliest": "2026-12-11T04:30:00",
+   "scheduleText": "Fri  -  Dec 25",
+   "timeText": "5:00 AM"
+  },
+  {
+   "label": "one shot later today",
+   "hour": 7,
+   "minute": 0,
+   "days": [],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T07:00:00",
+   "earliest": "2026-12-10T06:30:00",
+   "scheduleText": "Once",
+   "timeText": "7:00 AM"
+  },
+  {
+   "label": "one shot already gone",
+   "hour": 1,
+   "minute": 0,
+   "days": [],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-11T01:00:00",
+   "earliest": "2026-12-11T00:30:00",
+   "scheduleText": "Once",
+   "timeText": "1:00 AM"
+  },
+  {
+   "label": "disabled",
+   "hour": 6,
+   "minute": 0,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "dates": [],
+   "enabled": false,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": null,
+   "earliest": null,
+   "scheduleText": "Mon-Fri",
+   "timeText": "6:00 AM"
+  },
+  {
+   "label": "all dates in the past",
+   "hour": 6,
+   "minute": 0,
+   "days": [],
+   "dates": [
+    "2026-12-01"
+   ],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": null,
+   "earliest": null,
+   "scheduleText": "Dec 1",
+   "timeText": "6:00 AM"
+  },
+  {
+   "label": "mixed past and future dates",
+   "hour": 6,
+   "minute": 0,
+   "days": [],
+   "dates": [
+    "2026-12-01",
+    "2026-12-25"
+   ],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-25T06:00:00",
+   "earliest": "2026-12-25T05:30:00",
+   "scheduleText": "Dec 1, Dec 25",
+   "timeText": "6:00 AM"
+  },
+  {
+   "label": "snooze snaps from nine",
+   "hour": 6,
+   "minute": 0,
+   "days": [
+    0
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 10,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-14T06:00:00",
+   "earliest": "2026-12-14T05:30:00",
+   "scheduleText": "Mon",
+   "timeText": "6:00 AM"
+  },
+  {
+   "label": "snooze snaps from seven",
+   "hour": 6,
+   "minute": 0,
+   "days": [
+    0
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-14T06:00:00",
+   "earliest": "2026-12-14T05:30:00",
+   "scheduleText": "Mon",
+   "timeText": "6:00 AM"
+  },
+  {
+   "label": "snooze snaps from forty five",
+   "hour": 6,
+   "minute": 0,
+   "days": [
+    0
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 30,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-14T06:00:00",
+   "earliest": "2026-12-14T05:30:00",
+   "scheduleText": "Mon",
+   "timeText": "6:00 AM"
+  },
+  {
+   "label": "midnight",
+   "hour": 0,
+   "minute": 0,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-11T00:00:00",
+   "earliest": "2026-12-10T23:30:00",
+   "scheduleText": "Every day",
+   "timeText": "12:00 AM"
+  },
+  {
+   "label": "noon",
+   "hour": 12,
+   "minute": 0,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T12:00:00",
+   "earliest": "2026-12-10T11:30:00",
+   "scheduleText": "Every day",
+   "timeText": "12:00 PM"
+  },
+  {
+   "label": "out of range values",
+   "hour": 23,
+   "minute": 59,
+   "days": [
+    0,
+    3
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 30,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T23:59:00",
+   "earliest": "2026-12-10T23:29:00",
+   "scheduleText": "Mon Thu",
+   "timeText": "11:59 PM"
+  },
+  {
+   "label": "early offset applied",
+   "hour": 6,
+   "minute": 30,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": true,
+   "earlyOffset": 45,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T06:30:00",
+   "earliest": "2026-12-10T05:45:00",
+   "scheduleText": "Mon-Fri",
+   "timeText": "6:30 AM"
+  },
+  {
+   "label": "early offset ignored when fixed",
+   "hour": 6,
+   "minute": 30,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "dates": [],
+   "enabled": true,
+   "snowAware": false,
+   "earlyOffset": 45,
+   "snooze": 5,
+   "now": "2026-12-10T03:00:00",
+   "next": "2026-12-10T06:30:00",
+   "earliest": "2026-12-10T06:30:00",
+   "scheduleText": "Mon-Fri",
+   "timeText": "6:30 AM"
+  }
+ ],
+ "engines": [
+  {
+   "label": "one snow-aware alarm, no forecast yet",
+   "alarms": [
+    {
+     "id": "work",
+     "hour": 6,
+     "minute": 30,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Work"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": null,
+   "decisionTrigger": false,
+   "decisionExtra": 0,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T05:40:00",
+   "targets": [
+    {
+     "id": "work",
+     "normalAt": "2026-12-10T06:30:00",
+     "targetAt": "2026-12-10T06:30:00",
+     "early": false
+    }
+   ],
+   "statusLine": "Forecast check at 3:40 am"
+  },
+  {
+   "label": "snow day, heavy",
+   "alarms": [
+    {
+     "id": "work",
+     "hour": 6,
+     "minute": 30,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Work"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": "heavy",
+   "decisionTrigger": true,
+   "decisionExtra": 20,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T05:40:00",
+   "targets": [
+    {
+     "id": "work",
+     "normalAt": "2026-12-10T06:30:00",
+     "targetAt": "2026-12-10T05:40:00",
+     "early": true
+    }
+   ],
+   "statusLine": "Snow day - Work rings 50 min early"
+  },
+  {
+   "label": "clear night",
+   "alarms": [
+    {
+     "id": "work",
+     "hour": 6,
+     "minute": 30,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Work"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": "none",
+   "decisionTrigger": false,
+   "decisionExtra": 0,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T05:40:00",
+   "targets": [
+    {
+     "id": "work",
+     "normalAt": "2026-12-10T06:30:00",
+     "targetAt": "2026-12-10T06:30:00",
+     "early": false
+    }
+   ],
+   "statusLine": "Clear overnight - normal alarm"
+  },
+  {
+   "label": "a fixed alarm is never moved",
+   "alarms": [
+    {
+     "id": "work",
+     "hour": 6,
+     "minute": 30,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Work"
+    },
+    {
+     "id": "gym",
+     "hour": 5,
+     "minute": 0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": false,
+     "earlyOffset": 30,
+     "label": "Gym"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": "heavy",
+   "decisionTrigger": true,
+   "decisionExtra": 20,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T05:40:00",
+   "targets": [
+    {
+     "id": "gym",
+     "normalAt": "2026-12-10T05:00:00",
+     "targetAt": "2026-12-10T05:00:00",
+     "early": false
+    },
+    {
+     "id": "work",
+     "normalAt": "2026-12-10T06:30:00",
+     "targetAt": "2026-12-10T05:40:00",
+     "early": true
+    }
+   ],
+   "statusLine": "Snow day - Work rings 50 min early"
+  },
+  {
+   "label": "earliest snow-aware alarm sets the window",
+   "alarms": [
+    {
+     "id": "a",
+     "hour": 7,
+     "minute": 0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Late"
+    },
+    {
+     "id": "b",
+     "hour": 6,
+     "minute": 0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Early"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": null,
+   "decisionTrigger": false,
+   "decisionExtra": 0,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T05:10:00",
+   "targets": [
+    {
+     "id": "b",
+     "normalAt": "2026-12-10T06:00:00",
+     "targetAt": "2026-12-10T06:00:00",
+     "early": false
+    },
+    {
+     "id": "a",
+     "normalAt": "2026-12-10T07:00:00",
+     "targetAt": "2026-12-10T07:00:00",
+     "early": false
+    }
+   ],
+   "statusLine": "Forecast check at 3:10 am"
+  },
+  {
+   "label": "scaling off",
+   "alarms": [
+    {
+     "id": "work",
+     "hour": 6,
+     "minute": 30,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Work"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": false,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": "heavy",
+   "decisionTrigger": true,
+   "decisionExtra": 0,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T06:00:00",
+   "targets": [
+    {
+     "id": "work",
+     "normalAt": "2026-12-10T06:30:00",
+     "targetAt": "2026-12-10T06:00:00",
+     "early": true
+    }
+   ],
+   "statusLine": "Snow day - Work rings 30 min early"
+  },
+  {
+   "label": "no snow-aware alarm at all",
+   "alarms": [
+    {
+     "id": "gym",
+     "hour": 5,
+     "minute": 0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": false,
+     "earlyOffset": 30,
+     "label": "Gym"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 120,
+   "graceMinutes": 45,
+   "decisionSeverity": null,
+   "decisionTrigger": false,
+   "decisionExtra": 0,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": null,
+   "windowEnd": null,
+   "targets": [
+    {
+     "id": "gym",
+     "normalAt": "2026-12-10T05:00:00",
+     "targetAt": "2026-12-10T05:00:00",
+     "early": false
+    }
+   ],
+   "statusLine": "Snow checks off for every alarm"
+  },
+  {
+   "label": "longer check lead",
+   "alarms": [
+    {
+     "id": "work",
+     "hour": 6,
+     "minute": 30,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "snowAware": true,
+     "earlyOffset": 30,
+     "label": "Work"
+    }
+   ],
+   "snowThresholdInches": 0.4,
+   "scaleWithSeverity": true,
+   "windowStartHour": 20,
+   "checkLeadMinutes": 240,
+   "graceMinutes": 45,
+   "decisionSeverity": null,
+   "decisionTrigger": false,
+   "decisionExtra": 0,
+   "now": "2026-12-10T02:00:00",
+   "windowStart": "2026-12-09T20:00:00",
+   "windowEnd": "2026-12-10T05:40:00",
+   "targets": [
+    {
+     "id": "work",
+     "normalAt": "2026-12-10T06:30:00",
+     "targetAt": "2026-12-10T06:30:00",
+     "early": false
+    }
+   ],
+   "statusLine": "Checking the forecast"
+  }
+ ],
+ "durations": [
+  {
+   "seconds": 0.0,
+   "tenths": false,
+   "text": "0:00"
+  },
+  {
+   "seconds": 5.0,
+   "tenths": false,
+   "text": "0:05"
+  },
+  {
+   "seconds": 59.0,
+   "tenths": false,
+   "text": "0:59"
+  },
+  {
+   "seconds": 60.0,
+   "tenths": false,
+   "text": "1:00"
+  },
+  {
+   "seconds": 300.0,
+   "tenths": false,
+   "text": "5:00"
+  },
+  {
+   "seconds": 3599.0,
+   "tenths": false,
+   "text": "59:59"
+  },
+  {
+   "seconds": 3600.0,
+   "tenths": false,
+   "text": "1:00:00"
+  },
+  {
+   "seconds": 3725.0,
+   "tenths": false,
+   "text": "1:02:05"
+  },
+  {
+   "seconds": 86399.0,
+   "tenths": false,
+   "text": "23:59:59"
+  },
+  {
+   "seconds": -10.0,
+   "tenths": false,
+   "text": "0:00"
+  },
+  {
+   "seconds": 65.37,
+   "tenths": true,
+   "text": "1:05.3"
+  },
+  {
+   "seconds": 0.0,
+   "tenths": true,
+   "text": "0:00.0"
+  },
+  {
+   "seconds": 5.04,
+   "tenths": true,
+   "text": "0:05.0"
+  },
+  {
+   "seconds": 3600.0,
+   "tenths": true,
+   "text": "1:00:00.0"
+  },
+  {
+   "seconds": 119.95,
+   "tenths": true,
+   "text": "1:59.9"
+  }
+ ],
+ "countdown": [
+  {
+   "action": "start",
+   "amount": 0.0,
+   "remaining": 60.0,
+   "state": "running",
+   "fired": false,
+   "progress": 0.0
+  },
+  {
+   "action": "advance",
+   "amount": 25.0,
+   "remaining": 35.0,
+   "state": "running",
+   "fired": false,
+   "progress": 0.416667
+  },
+  {
+   "action": "pause",
+   "amount": 0.0,
+   "remaining": 35.0,
+   "state": "paused",
+   "fired": false,
+   "progress": 0.416667
+  },
+  {
+   "action": "advance",
+   "amount": 100.0,
+   "remaining": 35.0,
+   "state": "paused",
+   "fired": false,
+   "progress": 0.416667
+  },
+  {
+   "action": "resume",
+   "amount": 0.0,
+   "remaining": 35.0,
+   "state": "running",
+   "fired": false,
+   "progress": 0.416667
+  },
+  {
+   "action": "advance",
+   "amount": 10.0,
+   "remaining": 25.0,
+   "state": "running",
+   "fired": false,
+   "progress": 0.583333
+  },
+  {
+   "action": "add",
+   "amount": 60.0,
+   "remaining": 85.0,
+   "state": "running",
+   "fired": false,
+   "progress": 0.0
+  },
+  {
+   "action": "advance",
+   "amount": 30.0,
+   "remaining": 55.0,
+   "state": "running",
+   "fired": false,
+   "progress": 0.083333
+  },
+  {
+   "action": "advance",
+   "amount": 100.0,
+   "remaining": 0.0,
+   "state": "finished",
+   "fired": true,
+   "progress": 1.0
+  }
+ ],
+ "stopwatch": [
+  {
+   "advance": 5.0,
+   "a": 5.0,
+   "b": 5.0
+  },
+  {
+   "advance": 9.0,
+   "a": 9.0,
+   "b": 14.0
+  },
+  {
+   "advance": 6.0,
+   "a": 6.0,
+   "b": 20.0
+  },
+  {
+   "advance": 4.0,
+   "a": 4.0,
+   "b": 24.0
+  },
+  {
+   "advance": 0.0,
+   "a": 4.0,
+   "b": 2.0
+  }
+ ],
+ "_note": "GENERATED by tools/make_parity_vectors.py from the Python desktop app, which is the reference implementation. Do not hand-edit: change the Python, regenerate, then make web/rules.js agree. Checked by tools/parity_js.mjs."
+}

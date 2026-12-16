@@ -47,13 +47,19 @@ translation rather than a fresh design.
 | Platform | State |
 |----------|-------|
 | Linux desktop (Python/Tk) | working — `desktop/` |
+| Browser | working — `web/`, live at [hobochocolate.com/weatherornot](https://hobochocolate.com/weatherornot) |
 | Android | logic ported to Kotlin and passing conformance, app not built yet — `android/` |
 | iOS | planned — needs iOS 26 (AlarmKit) plus a small push server |
 
-The Python in `desktop/` is the reference implementation. The Kotlin port
-is checked against it by a generated conformance suite, so the phone and
-the laptop can't quietly disagree about whether it snowed — see
-[android/README.md](android/README.md).
+The Python in `desktop/` is the reference implementation. Both ports are
+checked against it by a generated conformance suite, so the phone, the
+browser and the laptop can't quietly disagree about whether it snowed —
+see [android/README.md](android/README.md) and [web/README.md](web/README.md).
+
+The browser build is a real working copy of the rules, but a browser tab
+cannot be a trustworthy alarm clock: it only rings while the page is open,
+and background tabs get throttled. It says so on its own face. Use the
+desktop build for a morning that matters.
 
 ## Running it
 
@@ -129,8 +135,11 @@ Two things the design insists on:
 RULES.md                  the decision spec - the real source of truth
 docs/ARCHITECTURE.md      the mobile plan, and why iOS is the hard one
 service/                  systemd daemon, autostart, rtcwake notes
-tools/                    generates the Kotlin conformance suite
+tools/
+  make_parity_vectors.py  one set of cases -> Kotlin source and JSON
+  parity_js.js            runs those cases through web/rules.js
 android/                  the Kotlin port of core/, and the app to come
+web/                      the browser build; rules.js is the port of core/
 desktop/
   weatherornot.py         entry point and the command-line modes
   core/                   no GUI anywhere in here, all of it tested

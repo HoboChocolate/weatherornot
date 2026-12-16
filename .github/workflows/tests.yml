@@ -1,16 +1,18 @@
-# Both implementations, on every push.
+# Every implementation, on every push.
 #
-# The project's whole bet is that the Python desktop app and the Kotlin
-# Android port give the same answers. That currently holds because someone
-# remembered to run two suites by hand. This makes it the machine's job.
+# The project's whole bet is that the Python desktop app, the Kotlin Android
+# port and the JavaScript browser build give the same answers. That held
+# only as long as someone remembered to run the suites by hand. This makes
+# it the machine's job.
 #
-# Three checks, and the third is the one that really matters:
+# Four checks, and the last is the one that really matters:
 #   1. the Python reference suite
 #   2. the Kotlin conformance suite
-#   3. that the conformance vectors are still what the Python would generate
+#   3. the JavaScript conformance suite
+#   4. that the conformance vectors are still what the Python would generate
 #
-# Without 3, someone can change a rule in the Python, leave the committed
-# vectors stale, and the Kotlin keeps passing against yesterday's answers.
+# Without 4, someone can change a rule in the Python, leave the committed
+# vectors stale, and the ports keep passing against yesterday's answers.
 
 name: tests
 
@@ -78,6 +80,21 @@ jobs:
         working-directory: android
         run: gradle --console=plain :core:parity
 
+  browser:
+    name: JavaScript conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check the JavaScript against the Python's answers
+        # No dependencies and no browser: web/rules.js is a UMD module with
+        # no DOM in it, which is the point of keeping it separate from app.js.
+        run: node tools/parity_js.js
+
   vectors-are-current:
     name: Conformance vectors are up to date
     runs-on: ubuntu-latest
@@ -95,11 +112,12 @@ jobs:
             echo
             echo "::error::The conformance vectors are stale."
             echo "A rule changed in desktop/core but the vectors were not regenerated,"
-            echo "so the Kotlin is being checked against out-of-date answers."
+            echo "so the ports are being checked against out-of-date answers."
             echo
             echo "Fix it with:"
             echo "    python3 tools/make_parity_vectors.py"
             echo "    cd android && ./run-parity.sh    # make the Kotlin agree"
+            echo "    node tools/parity_js.js          # make the JavaScript agree"
             echo "    git add -A && git commit"
             exit 1
           fi

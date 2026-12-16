@@ -11,6 +11,9 @@
 // Regenerate with:  python3 tools/make_parity_vectors.py
 // Deliberately no timestamp in here: CI checks that re-running the
 // generator produces no diff, and a date would break that every midnight.
+//
+// The same cases are written to web/parity-vectors.json for the browser
+// build, from the same data, so all three are asked the same questions.
 
 package com.hobochocolate.weatherornot.core
 
