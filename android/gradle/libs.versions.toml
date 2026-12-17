@@ -16,7 +16,7 @@ composeBom = "2026.08.00"
 coreKtx = "1.17.0"
 lifecycle = "2.9.4"
 activityCompose = "1.11.0"
-compileSdk = "37"
+compileSdk = "36"
 targetSdk = "36"
 minSdk = "26"
 

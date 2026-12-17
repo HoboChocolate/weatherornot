@@ -125,7 +125,11 @@ jobs:
           MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -1)
           echo "Using $MANAGER"
           yes | "$MANAGER" --licenses > /dev/null 2>&1 || true
-          "$MANAGER" "platforms;android-37" "build-tools;36.0.0" \
+          echo "--- platforms this SDK channel offers ---"
+          "$MANAGER" --list < /dev/null 2>/dev/null \
+            | grep -oE 'platforms;android-[0-9]+' | sort -uV | tail -6
+          echo "-----------------------------------------"
+          "$MANAGER" "platforms;android-36" "build-tools;36.0.0" \
             "platform-tools" < /dev/null
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
