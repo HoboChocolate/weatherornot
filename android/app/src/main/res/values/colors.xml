@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what the platform needs before Compose starts. The real
+         palette is in ui/Theme.kt, ported from desktop/ui/theme.py. -->
+    <color name="shell">#0E1419</color>
+    <color name="accent">#4FB3F0</color>
+    <color name="launcher_background">#0E1419</color>
+</resources>

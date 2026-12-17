@@ -78,7 +78,10 @@ jobs:
 
       - name: Check the Kotlin against the Python's answers
         working-directory: android
-        run: gradle --console=plain :core:parity
+        # --configure-on-demand so Gradle does not configure :app, which
+        # would pull in the Android plugin and the SDK. :core is plain
+        # Kotlin and this job should not need either.
+        run: gradle --console=plain --configure-on-demand :core:parity
 
   browser:
     name: JavaScript conformance
@@ -94,6 +97,29 @@ jobs:
         # No dependencies and no browser: web/rules.js is a UMD module with
         # no DOM in it, which is the point of keeping it separate from app.js.
         run: node tools/parity_js.js
+
+  app:
+    name: Android app compiles
+    runs-on: ubuntu-latest
+    # Advisory for now. The app module was written without an Android SDK
+    # to hand, so until it has built clean in Android Studio once, a red
+    # mark here should not block anything. Flip this off when it does.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile the app and run its unit tests
+        working-directory: android
+        run: ./gradlew --console=plain :app:assembleDebug :app:testDebugUnitTest
 
   vectors-are-current:
     name: Conformance vectors are up to date

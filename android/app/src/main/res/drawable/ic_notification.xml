@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A notification icon has to be a flat silhouette: the system paints it
+     one colour and throws away everything but the alpha. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,4c-4.42,0 -8,3.58 -8,8s3.58,8 8,8 8,-3.58 8,-8 -3.58,-8 -8,-8zM12,18.5c-3.59,0 -6.5,-2.91 -6.5,-6.5S8.41,5.5 12,5.5s6.5,2.91 6.5,6.5 -2.91,6.5 -6.5,6.5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12.75,8h-1.5v4.5l3.5,2.1 0.75,-1.23 -2.75,-1.62z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.3,3.2 L3.5,6.3 4.8,7.8 8.5,4.7zM20.5,6.3 L16.7,3.2 15.5,4.7 19.2,7.8z" />
+</vector>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Weather Or Not</string>
+    <string name="channel_alarms">Alarms</string>
+    <string name="channel_alarms_note">The alarm itself. Loud on purpose.</string>
+    <string name="channel_status">Forecast</string>
+    <string name="channel_status_note">Quiet notes about what tonight looks like.</string>
+</resources>

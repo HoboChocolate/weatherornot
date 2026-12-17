@@ -221,6 +221,30 @@ class Engine(
 
     fun snoozeUntil(alarmId: String): LocalDateTime? = snoozes[alarmId]
 
+    // -- saving and restoring ------------------------------------------
+    //
+    // On a phone the process between the forecast check and the alarm is
+    // gone, so this state has to go to disk. See EngineState, which owns
+    // the format; these are only the doors in and out.
+
+    fun firedSnapshot(): Map<String, LocalDateTime> = HashMap(fired)
+
+    fun snoozeSnapshot(): Map<String, LocalDateTime> = HashMap(snoozes)
+
+    fun restoreFired(values: Map<String, LocalDateTime>) {
+        fired.clear()
+        fired.putAll(values)
+    }
+
+    fun restoreSnoozes(values: Map<String, LocalDateTime>) {
+        snoozes.clear()
+        snoozes.putAll(values)
+    }
+
+    fun restoreLastCheckAt(moment: LocalDateTime) {
+        lastCheckAt = moment
+    }
+
     /** Housekeeping so the fired map can't grow forever. */
     fun forgetOldFirings(now: LocalDateTime) {
         val cutoff = now.minusDays(2)

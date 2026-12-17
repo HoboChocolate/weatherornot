@@ -1,11 +1,74 @@
 # Android
 
-The Kotlin port of `desktop/core`, and eventually the Android app itself.
+The Kotlin port of `desktop/core`, and the Android app built on it.
 
-> **Status: compiles, and agrees with the Python.** 551 conformance checks
-> across 120 cases pass — every snow rule, all 45 moon phases, alarm
-> scheduling, engine windows, timers. Run `./run-parity.sh` yourself; it
-> takes a few seconds.
+> **`:core` — finished and agreeing with the Python.** 830 conformance
+> checks across 138 cases: every snow rule, all 45 moon phases, alarm
+> scheduling, engine windows, timers, the tones, raw forecast responses
+> decoded, the settings file round-tripped, and whether the alarm
+> actually goes off. Run `./run-parity.sh`; it takes a few seconds and
+> needs no Android SDK.
+>
+> **`:app` — written, not yet built.** Every screen, the alarm
+> scheduling, the ringing, the sound. It was written without an Android
+> SDK to hand, so the first build in Android Studio will almost certainly
+> turn up something. Open the `android` folder, let it sync, and run it.
+
+## Two modules
+
+```
+android/
+  core/   plain Kotlin. No Android anywhere in it, on purpose: the whole
+          conformance suite runs on any JVM in a couple of seconds
+          rather than needing an emulator.
+  app/    the Android app. Compose, one activity, three receivers.
+```
+
+The split is doing real work. Anything that can be decided without a
+screen lives in `core/` where it is checked against the Python on every
+push — the rules, the engine, the JSON of a forecast response, the
+settings file, and the schedule the app is told to set. `app/` does the
+things only Android can do: draw, ring, and wake the phone up.
+
+That is why `Planner` exists. Working out which moment to set an exact
+alarm for has half a dozen edge cases in it — a snooze landing before the
+next alarm, an alarm still inside its grace period after a reboot, a
+dated alarm months out that should not hold a slot. All of that is in
+`core/Plan.kt` with tests on it, and `app/alarm/Scheduling.kt` just sets
+what the plan says.
+
+## Building it
+
+Open the `android` folder in Android Studio and let it sync. Versions are
+in `gradle/libs.versions.toml`; they were current in December 2026 and
+Studio's upgrade assistant will offer newer.
+
+From the command line:
+
+```bash
+./run-parity.sh                 # the conformance suite, no SDK needed
+./gradlew :app:assembleDebug    # the app, SDK needed
+```
+
+`run-parity.sh` passes `--configure-on-demand`, which is what keeps the
+conformance suite runnable without the Android toolchain: otherwise
+Gradle configures `:app` first and insists on downloading the Android
+plugin before running a test that has nothing to do with Android.
+
+## What the app does that the desktop cannot
+
+- **Exact alarms.** `setAlarmClock`, which is the one that survives doze
+  and battery saver and puts the alarm icon in the status bar. Settings
+  says so plainly if the permission is off, because without it this is a
+  decoration rather than an alarm clock.
+- **Surviving the gap.** The forecast is checked at twenty to four and
+  the alarm rings at six, and the process in between is gone. Whatever
+  the check worked out goes to disk through `core/EngineState.kt`.
+- **Coming back from a reboot.** A restart clears every alarm the system
+  was holding. `BootReceiver` re-plans, and if the phone was off at 6:30
+  and came back at 6:34, it rings — that is what the grace period is for.
+- **Ringing over the lock screen**, with the tone on the alarm stream so
+  it is heard through silent mode.
 
 ## Why this is a directory and not a branch
 
@@ -20,6 +83,7 @@ weatherornot/
   RULES.md        the decision spec - both platforms obey this
   desktop/        Python app (the reference implementation)
   android/        Kotlin port + the Android app
+  web/            the browser build
   service/        systemd daemon for the desktop
   tools/          generates the conformance suite from the Python
 ```
