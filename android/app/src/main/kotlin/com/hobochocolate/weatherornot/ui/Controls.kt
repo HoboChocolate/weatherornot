@@ -101,13 +101,21 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit,
     }
 }
 
+/**
+ * A labelled switch.
+ *
+ * [onChange] is last so the trailing-lambda form works: with it in the
+ * middle, `ToggleRow("x", on) { ... }` silently hands the lambda to the
+ * last parameter instead, which the compiler then reports as a type
+ * error several lines away from the actual mistake.
+ */
 @Composable
 fun ToggleRow(
     label: String,
     checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
     note: String? = null,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
 ) {
     val ink = Ink.palette
     Row(

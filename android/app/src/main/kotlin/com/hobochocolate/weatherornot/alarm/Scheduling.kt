@@ -4,11 +4,12 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import android.os.Build
 import android.util.Log
 import com.hobochocolate.weatherornot.MainActivity
-import com.hobochocolate.weatherornot.core.AppState
 import com.hobochocolate.weatherornot.core.AlarmList
+import com.hobochocolate.weatherornot.core.AppState
 import com.hobochocolate.weatherornot.core.Engine
 import com.hobochocolate.weatherornot.core.EngineState
 import com.hobochocolate.weatherornot.core.Planner
@@ -187,6 +188,6 @@ class RuntimeStore(context: Context) {
     fun load(): String? = prefs.getString("engine", null)
 
     fun save(text: String) {
-        prefs.edit().putString("engine", text).apply()
+        prefs.edit { putString("engine", text) }
     }
 }

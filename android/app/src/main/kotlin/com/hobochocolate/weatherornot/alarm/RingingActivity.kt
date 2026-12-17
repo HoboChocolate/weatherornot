@@ -47,6 +47,7 @@ import com.hobochocolate.weatherornot.ui.WeatherOrNotTheme
 import com.hobochocolate.weatherornot.ui.WideButton
 import com.hobochocolate.weatherornot.ui.clockText
 import java.time.LocalDateTime
+import kotlinx.coroutines.delay
 
 /**
  * The screen you see at six in the morning.
@@ -282,7 +283,7 @@ private fun RingingScreen(
     LaunchedEffect(Unit) {
         while (true) {
             now = LocalDateTime.now()
-            kotlinx.coroutines.delay(1_000)
+            delay(1_000)
         }
     }
 

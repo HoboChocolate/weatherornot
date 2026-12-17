@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hobochocolate.weatherornot.AppViewModel
+import kotlinx.coroutines.delay
 
 /**
  * The five tabs, and the bar across the bottom.
@@ -166,7 +167,7 @@ private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {
 private fun Toast(text: String, onDone: () -> Unit) {
     val ink = Ink.palette
     LaunchedEffect(text) {
-        kotlinx.coroutines.delay(3_200)
+        delay(3_200)
         onDone()
     }
     Box(Modifier.fillMaxSize().padding(14.dp), contentAlignment = Alignment.TopCenter) {
