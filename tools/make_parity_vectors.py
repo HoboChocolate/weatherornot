@@ -31,8 +31,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "desktop"))
 
+from core import alarmsound                                   # noqa: E402
 from core import config                                       # noqa: E402
 from core import moon                                         # noqa: E402
+from core import weather                                      # noqa: E402
 from core.alarms import Alarm, AlarmList                       # noqa: E402
 from core.decide import Decision, HourSample, Thresholds, decide  # noqa: E402
 from core.engine import Engine                                 # noqa: E402
@@ -328,6 +330,97 @@ def engine_data():
     return rows
 
 
+def ringing_data():
+    """Does the alarm actually go off?
+
+    There was no group here for a long time, and in that time a plain
+    non-snow alarm never rang once - at its time or at any moment after -
+    because next_occurrence only looks forward and nothing checked.
+    """
+    def engine_for(alarm_specs, overrides=None, decision=None, now=None):
+        settings = config.Settings()
+        for key, value in (overrides or {}).items():
+            setattr(settings, key, value)
+        settings.alarms = AlarmList(
+            [Alarm(**spec) for spec in alarm_specs]).to_list()
+        engine = Engine(settings)
+        if decision is not None and now is not None:
+            window = engine.forecast_window(now)
+            if window is not None:
+                severity, trigger, extra = decision
+                engine.note_decision(
+                    Decision(trigger=trigger, severity=severity,
+                             extra_minutes=extra, reasons=["vector"],
+                             headline="vector"), window)
+        return settings, engine
+
+    plain = dict(id="plain", label="Plain", hour=6, minute=30,
+                 days=[0, 1, 2, 3, 4], snow_aware=False)
+    aware = dict(id="work", label="Work", hour=6, minute=30,
+                 days=[0, 1, 2, 3, 4], snow_aware=True,
+                 early_offset_minutes=30)
+
+    thursday = datetime(2026, 12, 10, 6, 30)
+    scenarios = [
+        ("a plain alarm", [plain], {}, None, None,
+         [thursday + timedelta(seconds=s)
+          for s in (-60, -1, 0, 1, 60, 600, 2699, 2700, 2701)]),
+        ("a snow-aware alarm on a clear night", [aware], {}, None, None,
+         [thursday + timedelta(seconds=s) for s in (-1, 0, 300, 2701)]),
+        ("a snow-aware alarm on a snow morning", [aware], {},
+         ("heavy", True, 0), datetime(2026, 12, 10, 2, 0),
+         [datetime(2026, 12, 10, h, m)
+          for h, m in ((5, 59), (6, 0), (6, 20), (6, 45), (6, 46), (6, 50))]),
+        ("a disabled alarm never rings",
+         [dict(plain, enabled=False)], {}, None, None,
+         [thursday, thursday + timedelta(minutes=5)]),
+        ("a shorter grace period", [plain],
+         dict(missed_alarm_grace_minutes=5), None, None,
+         [thursday + timedelta(seconds=s) for s in (0, 299, 300, 301)]),
+        ("late at night, tomorrow's alarm stays put", [plain], {}, None, None,
+         [datetime(2026, 12, 10, 23, 50), datetime(2026, 12, 11, 0, 10)]),
+        ("a one-off date", [dict(id="trip", label="Airport", hour=4,
+                                 minute=0, days=[], dates=["2026-12-24"],
+                                 snow_aware=False)], {}, None, None,
+         [datetime(2026, 12, 24, 3, 59), datetime(2026, 12, 24, 4, 0),
+          datetime(2026, 12, 24, 4, 30), datetime(2026, 12, 24, 5, 0)]),
+    ]
+
+    rows = []
+    for label, specs, overrides, decision, noted_at, moments in scenarios:
+        settings, engine = engine_for(specs, overrides, decision, noted_at)
+        steps = []
+        for moment in moments:
+            steps.append({
+                "now": iso(moment),
+                "dueIds": [t.alarm.id for t in engine.due(moment)],
+            })
+        rows.append({
+            "label": label,
+            "alarms": [
+                {"id": s["id"], "hour": s["hour"], "minute": s["minute"],
+                 "days": list(s.get("days", [])),
+                 "dates": list(s.get("dates", [])),
+                 "enabled": s.get("enabled", True),
+                 "snowAware": s.get("snow_aware", True),
+                 "earlyOffset": s.get("early_offset_minutes", 30),
+                 "label": s.get("label", "Alarm")}
+                for s in specs
+            ],
+            "graceMinutes": settings.missed_alarm_grace_minutes,
+            "windowStartHour": settings.window_start_hour,
+            "checkLeadMinutes": settings.check_lead_minutes,
+            "snowThresholdInches": rounded(settings.snow_threshold_inches),
+            "scaleWithSeverity": settings.scale_with_severity,
+            "decisionSeverity": decision[0] if decision else None,
+            "decisionTrigger": decision[1] if decision else False,
+            "decisionExtra": decision[2] if decision else 0,
+            "decisionNotedAt": iso(noted_at) if noted_at else None,
+            "steps": steps,
+        })
+    return rows
+
+
 def timer_data():
     durations = []
     for seconds, tenths in [(0, False), (5, False), (59, False), (60, False),
@@ -375,6 +468,129 @@ def timer_data():
     return durations, steps, laps
 
 
+def tone_data():
+    """The alarm tones themselves.
+
+    Not a decision, but the three builds have to sound the same, and the
+    browser quietly grew its own patterns because nothing here was
+    checking.
+    """
+    rows = []
+    for key in ("chime", "beep", "bells", "pulse", "sunrise"):
+        spec = alarmsound.TONES[key]
+        pattern = [[rounded(hz), rounded(seconds)]
+                   for hz, seconds in spec["pattern"]]
+        rows.append({
+            "key": key,
+            "label": spec["label"],
+            "note": spec["note"],
+            "pattern": pattern,
+            "steps": len(pattern),
+            "cycleSeconds": rounded(sum(p[1] for p in pattern)),
+        })
+    return rows
+
+
+def payload_cases():
+    """Raw Open-Meteo responses, as text.
+
+    Decoding is where a port goes wrong quietly: a unit read from the wrong
+    place, a short column shifting the series, a timestamp parsed as UTC.
+    Each language decodes the same bytes and must reach the same samples.
+    """
+    return [
+        ("metric defaults", {
+            "hourly": {
+                "time": ["2026-12-16T22:00", "2026-12-16T23:00",
+                         "2026-12-17T00:00", "2026-12-17T01:00"],
+                "temperature_2m": [-3.4, -4.1, -4.8, -5.2],
+                "precipitation": [0.0, 0.3, 0.5, 0.2],
+                "snowfall": [0.0, 0.35, 0.56, 0.21],
+                "snow_depth": [0.04, 0.0435, 0.0491, 0.0512],
+                "weather_code": [3, 71, 73, 71],
+            },
+            "hourly_units": {"temperature_2m": "\u00b0C", "precipitation": "mm",
+                             "snowfall": "cm", "snow_depth": "m"},
+        }),
+        ("imperial units", {
+            "hourly": {
+                "time": ["2026-12-16T22:00", "2026-12-16T23:00"],
+                "temperature_2m": [25.9, 24.4],
+                "precipitation": [0.0, 0.012],
+                "snowfall": [0.0, 0.14],
+                "snow_depth": [1.6, 1.74],
+                "weather_code": [3, 73],
+            },
+            "hourly_units": {"temperature_2m": "\u00b0F", "precipitation": "inch",
+                             "snowfall": "inch", "snow_depth": "inch"},
+        }),
+        ("short columns are padded, not shifted", {
+            "hourly": {
+                "time": ["2026-12-16T22:00", "2026-12-16T23:00",
+                         "2026-12-17T00:00"],
+                "temperature_2m": [-3.4, -4.1],
+                "snowfall": [0.5],
+                "weather_code": [71],
+            },
+            "hourly_units": {"temperature_2m": "\u00b0C", "snowfall": "cm"},
+        }),
+        ("nulls scattered through", {
+            "hourly": {
+                "time": ["2026-12-16T22:00", "2026-12-16T23:00",
+                         "2026-12-17T00:00"],
+                "temperature_2m": [None, -4.1, None],
+                "precipitation": [0.1, None, 0.3],
+                "snowfall": [None, None, None],
+                "snow_depth": [None, 0.05, None],
+                "weather_code": [None, 73, 3],
+            },
+            "hourly_units": {"temperature_2m": "\u00b0C", "precipitation": "mm",
+                             "snowfall": "cm", "snow_depth": "m"},
+        }),
+        ("a timestamp with seconds on it", {
+            "hourly": {
+                "time": ["2026-12-16T22:00:00", "2026-12-16T23:00:00"],
+                "temperature_2m": [-3.0, -3.5],
+                "snowfall": [0.0, 1.2],
+                "weather_code": [3, 75],
+            },
+            "hourly_units": {"temperature_2m": "\u00b0C", "snowfall": "cm"},
+        }),
+        ("no units block at all", {
+            "hourly": {
+                "time": ["2026-12-16T22:00"],
+                "temperature_2m": [-6.0],
+                "precipitation": [0.4],
+                "snowfall": [0.8],
+                "snow_depth": [0.07],
+                "weather_code": [73],
+            },
+        }),
+    ]
+
+
+def payload_data():
+    provider = weather.OpenMeteoProvider()
+    rows = []
+    for label, payload in payload_cases():
+        samples = provider._parse(payload)
+        rows.append({
+            "label": label,
+            # Exactly the bytes each port decodes. sort_keys so the text is
+            # the same on every run; no spaces so it is one line in Kotlin.
+            "json": json.dumps(payload, sort_keys=True, separators=(",", ":")),
+            "samples": [
+                {"time": iso(s.time), "tempC": rounded(s.temperature_c),
+                 "precipMm": rounded(s.precipitation_mm),
+                 "snowCm": rounded(s.snowfall_cm),
+                 "depthCm": rounded(s.snow_depth_cm),
+                 "code": s.weather_code}
+                for s in samples
+            ],
+        })
+    return rows
+
+
 def build_all() -> dict:
     durations, countdown, stopwatch = timer_data()
     return {
@@ -385,6 +601,9 @@ def build_all() -> dict:
         "durations": durations,
         "countdown": countdown,
         "stopwatch": stopwatch,
+        "ringing": ringing_data(),
+        "tones": tone_data(),
+        "payloads": payload_data(),
     }
 
 
@@ -490,6 +709,47 @@ def render_kotlin(data: dict) -> str:
         return "        L(%s, %s, %s)" % (
             k(row["advance"]), k(row["a"]), k(row["b"]))
 
+    def ringing_row(row):
+        alarms = ", ".join(
+            "A3(%s, %s, %s, %s, %s, %s, %s, %s, %s)" % (
+                k(a["id"]), k(a["hour"]), k(a["minute"]), k(a["days"]),
+                k(a["dates"]), k(a["enabled"]), k(a["snowAware"]),
+                k(a["earlyOffset"]), k(a["label"]))
+            for a in row["alarms"])
+        steps = ", ".join(
+            "S(%s, %s)" % (k(s["now"]), k(s["dueIds"])) for s in row["steps"])
+        return (
+            "        R(\n"
+            "            %s,\n"
+            "            listOf(%s),\n"
+            "            %s, %s, %s, %s, %s,\n"
+            "            %s, %s, %s, %s,\n"
+            "            listOf(%s)\n"
+            "        )" % (
+                k(row["label"]), alarms,
+                k(row["graceMinutes"]), k(row["windowStartHour"]),
+                k(row["checkLeadMinutes"]), k(row["snowThresholdInches"]),
+                k(row["scaleWithSeverity"]),
+                k(row["decisionSeverity"]), k(row["decisionTrigger"]),
+                k(row["decisionExtra"]), k(row["decisionNotedAt"]),
+                steps))
+
+    def tone_row(row):
+        steps = ", ".join("P(%s, %s)" % (k(hz), k(sec))
+                          for hz, sec in row["pattern"])
+        return "        N(%s, %s, %s, listOf(%s), %s, %s)" % (
+            k(row["key"]), k(row["label"]), k(row["note"]), steps,
+            k(row["steps"]), k(row["cycleSeconds"]))
+
+    def payload_row(row):
+        samples = ", ".join(
+            "H(%s, %s, %s, %s, %s, %s)" % (
+                k(s["time"]), k(s["tempC"]), k(s["precipMm"]), k(s["snowCm"]),
+                k(s["depthCm"]), k(s["code"]))
+            for s in row["samples"])
+        return "        W(\n            %s,\n            %s,\n            listOf(%s)\n        )" % (
+            k(row["label"]), k(row["json"]), samples)
+
     return KOTLIN_TEMPLATE % {
         "moon": ",\n".join(moon_row(r) for r in data["moon"]),
         "decide": ",\n".join(decide_row(r) for r in data["decisions"]),
@@ -498,6 +758,9 @@ def render_kotlin(data: dict) -> str:
         "durations": ",\n".join(duration_row(r) for r in data["durations"]),
         "countdown": ",\n".join(countdown_row(r) for r in data["countdown"]),
         "stopwatch": ",\n".join(lap_row(r) for r in data["stopwatch"]),
+        "ringing": ",\n".join(ringing_row(r) for r in data["ringing"]),
+        "tones": ",\n".join(tone_row(r) for r in data["tones"]),
+        "payloads": ",\n".join(payload_row(r) for r in data["payloads"]),
     }
 
 
@@ -592,6 +855,34 @@ object ParityVectors {
     /** One stopwatch lap. */
     data class L(val advance: Double, val a: Double?, val b: Double?)
 
+    /** An alarm as a ringing case sets it up. */
+    data class A3(val id: String, val hour: Int, val minute: Int,
+                  val days: List<Int>, val dates: List<String>,
+                  val enabled: Boolean, val snowAware: Boolean,
+                  val earlyOffset: Int, val label: String)
+
+    /** A moment, and which alarms Python said were ringing at it. */
+    data class S(val now: String, val dueIds: List<String>)
+
+    /** Does it actually go off? */
+    data class R(val label: String, val alarms: List<A3>,
+                 val graceMinutes: Int, val windowStartHour: Int,
+                 val checkLeadMinutes: Int, val snowThresholdInches: Double,
+                 val scaleWithSeverity: Boolean,
+                 val decisionSeverity: String?, val decisionTrigger: Boolean,
+                 val decisionExtra: Int, val decisionNotedAt: String?,
+                 val steps: List<S>)
+
+    /** One step of an alarm tone: hertz (0 is silence) and seconds. */
+    data class P(val hz: Double, val seconds: Double)
+
+    /** An alarm tone, as the Python defines it. */
+    data class N(val key: String, val label: String, val note: String,
+                 val pattern: List<P>, val steps: Int, val cycleSeconds: Double)
+
+    /** A raw Open-Meteo response and the samples Python read out of it. */
+    data class W(val label: String, val json: String, val samples: List<H>)
+
     val moon: List<M> = listOf(
 %(moon)s
     )
@@ -619,6 +910,18 @@ object ParityVectors {
     val stopwatch: List<L> = listOf(
 %(stopwatch)s
     )
+
+    val ringing: List<R> = listOf(
+%(ringing)s
+    )
+
+    val tones: List<N> = listOf(
+%(tones)s
+    )
+
+    val payloads: List<W> = listOf(
+%(payloads)s
+    )
 }
 '''
 
@@ -638,7 +941,7 @@ def main() -> int:
     print("wrote %s" % os.path.relpath(JSON_OUT, ROOT))
     total = 0
     for name in ("moon", "decisions", "alarms", "engines", "durations",
-                 "countdown", "stopwatch"):
+                 "countdown", "stopwatch", "ringing", "tones", "payloads"):
         print("  %-10s %3d cases" % (name, len(data[name])))
         total += len(data[name])
     print("  %-10s %3d total" % ("", total))

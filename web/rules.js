@@ -632,10 +632,25 @@
     this.decisionWindow = window;
   };
 
+  /* Note the look-back. alarmNextOccurrence only ever returns a moment
+   * strictly in the future, so a target even a fraction of a second old is
+   * invisible to it. Asking for targets as of now - grace is what lets this
+   * see an alarm whose time has just arrived, or arrived while the tab was
+   * throttled in the background.
+   *
+   * Without that, the only alarms that ever rang were snow-aware ones on a
+   * snow morning - those have a targetAt pushed earlier than the next
+   * occurrence, so they sat in a real window. A plain alarm's targetAt IS
+   * its next occurrence, which is always in the future, so it was never due
+   * at any moment whatsoever. */
   Engine.prototype.due = function (now) {
     var grace = minutes(Math.max(1, this.settings.missedAlarmGraceMinutes));
     var fired = this._fired;
-    return this.targets(now).filter(function (t) {
+    // One second past the grace, because the next occurrence must be
+    // strictly after the moment it is given: looking back exactly grace
+    // would make the inclusive upper bound below unreachable.
+    var lookBack = new Date(now.getTime() - grace - 1000);
+    return this.targets(lookBack).filter(function (t) {
       if (fired[t.alarm.id] &&
         fired[t.alarm.id] === t.targetAt.getTime()) return false;
       return now >= t.targetAt && now.getTime() <= t.targetAt.getTime() + grace;
@@ -915,6 +930,37 @@
    * Weather plumbing  (core/weather.py)
    * =================================================================== */
 
+  /* The same three entry points the Kotlin has, so all three builds are
+   * handed identical bytes in the conformance suite. */
+  function decodeHourly(text) {
+    var root;
+    try { root = JSON.parse(text); } catch (err) { return null; }
+    return root && typeof root === 'object' ? root : null;
+  }
+
+  function samplesFrom(text) {
+    var root = decodeHourly(text);
+    return root ? samplesFromPayload(root) : [];
+  }
+
+  function decodeCurrent(text) {
+    var root = decodeHourly(text);
+    var current = root && root.current;
+    if (!current) return { ok: false, error: 'No current conditions in the response' };
+    var units = (root && root.current_units) || {};
+    return {
+      ok: true,
+      temperatureC: toCelsius(current.temperature_2m, units.temperature_2m),
+      feelsLikeC: toCelsius(current.apparent_temperature, units.apparent_temperature),
+      windKph: toKph(current.wind_speed_10m, units.wind_speed_10m),
+      precipitationMm: toMm(current.precipitation, units.precipitation),
+      snowfallCm: toCm(current.snowfall, units.snowfall),
+      weatherCode: current.weather_code === undefined ? null : current.weather_code,
+      isDay: current.is_day === undefined ? true : current.is_day !== 0,
+      observedAt: parseTimestamp(current.time)
+    };
+  }
+
   var WMO_TEXT = {
     0: 'Clear', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
     45: 'Fog', 48: 'Freezing fog',
@@ -1007,6 +1053,68 @@
     return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0, 0);
   }
 
+  /* ===================================================================
+   * Alarm tones  (core/alarmsound.py)
+   *
+   * Only what the tones *are* lives here; playing them is the app's job,
+   * because every platform does that differently. These patterns were
+   * written out by hand in app.js first and quietly drifted from the
+   * Python's - different notes, different rhythm, same names. They are in
+   * the conformance vectors now, so that cannot happen again.
+   *
+   * Each step is [hertz, seconds]; 0 Hz is silence.
+   * =================================================================== */
+
+  var TONES = {
+    chime: {
+      key: 'chime', label: 'Chime', note: 'Two tones, insistent',
+      pattern: [[880.0, 0.18], [0.0, 0.07], [1174.7, 0.18], [0.0, 0.07],
+                [880.0, 0.18], [0.0, 0.07], [1174.7, 0.18], [0.0, 0.85]]
+    },
+    beep: {
+      key: 'beep', label: 'Beep', note: 'Classic digital clock',
+      pattern: [[1046.5, 0.1], [0.0, 0.1], [1046.5, 0.1], [0.0, 0.1],
+                [1046.5, 0.1], [0.0, 0.1], [1046.5, 0.1], [0.0, 0.1],
+                [0.0, 0.7]]
+    },
+    bells: {
+      key: 'bells', label: 'Bells', note: 'Falling three-note phrase',
+      pattern: [[1318.5, 0.3], [0.0, 0.05], [1046.5, 0.3], [0.0, 0.05],
+                [880.0, 0.45], [0.0, 0.9]]
+    },
+    pulse: {
+      key: 'pulse', label: 'Pulse', note: 'Low and urgent',
+      pattern: [[440.0, 0.14], [466.2, 0.14], [440.0, 0.14], [466.2, 0.14],
+                [440.0, 0.14], [466.2, 0.14], [0.0, 0.6]]
+    },
+    sunrise: {
+      key: 'sunrise', label: 'Sunrise', note: 'Gentle, climbing - best with a fade',
+      pattern: [[523.3, 0.26], [659.3, 0.26], [784.0, 0.26], [1046.5, 0.4],
+                [0.0, 1.3]]
+    }
+  };
+
+  var TONE_ORDER = ['chime', 'beep', 'bells', 'pulse', 'sunrise'];
+  var DEFAULT_TONE = 'chime';
+  var FADE_CHOICES = [0, 15, 30, 60];
+  var FADE_FLOOR = 0.05;
+
+  function tone(key) { return TONES[key] || TONES[DEFAULT_TONE]; }
+
+  function cycleSeconds(key) {
+    return tone(key).pattern.reduce(function (total, step) {
+      return total + step[1];
+    }, 0);
+  }
+
+  /* Equal steps in decibels, which is what the ear hears as an even climb.
+   * A linear ramp sounds like nothing at all and then a jump. */
+  function fadeVolume(volume, progress, floor) {
+    var base = Math.min(0.9, Math.max(0.005, floor === undefined ? FADE_FLOOR : floor));
+    var at = Math.min(1, Math.max(0, progress));
+    return volume * Math.pow(base, 1 - at);
+  }
+
   function samplesFromPayload(payload) {
     var hourly = payload.hourly || {};
     var units = payload.hourly_units || {};
@@ -1069,7 +1177,15 @@
       WMO_TEXT: WMO_TEXT, WMO_ART: WMO_ART,
       artFor: artFor, describeCode: describeCode,
       toCm: toCm, toMm: toMm, toCelsius: toCelsius, toKph: toKph,
-      parseTimestamp: parseTimestamp, samplesFromPayload: samplesFromPayload
+      parseTimestamp: parseTimestamp, samplesFromPayload: samplesFromPayload,
+      decodeHourly: decodeHourly, samplesFrom: samplesFrom,
+      decodeCurrent: decodeCurrent
+    },
+
+    tones: {
+      ALL: TONES, ORDER: TONE_ORDER, DEFAULT_KEY: DEFAULT_TONE,
+      FADE_CHOICES: FADE_CHOICES, FADE_FLOOR: FADE_FLOOR,
+      get: tone, cycleSeconds: cycleSeconds, fadeVolume: fadeVolume
     }
   };
 }));

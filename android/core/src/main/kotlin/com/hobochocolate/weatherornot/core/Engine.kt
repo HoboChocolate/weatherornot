@@ -170,10 +170,28 @@ class Engine(
     // -- ringing ---------------------------------------------------------------
 
     /** Alarms that should be ringing right now. */
+    /**
+     * Alarms that should be ringing right now.
+     *
+     * Note the look-back. [Alarm.nextOccurrence] only ever returns a
+     * moment strictly in the future, so a target even a fraction of a
+     * second old is invisible to it. Asking for targets as of
+     * `now - grace` is what lets this see an alarm whose time has just
+     * arrived, or arrived while the phone was dozing.
+     *
+     * Without that, the only alarms that ever rang were snow-aware ones on
+     * a snow morning - those have a targetAt pushed earlier than
+     * nextOccurrence, so they sat in a real window. A plain alarm's
+     * targetAt *is* nextOccurrence, which is always in the future, so it
+     * was never due at any moment whatsoever.
+     */
     fun due(now: LocalDateTime): List<Target> {
         val grace = Duration.ofMinutes(
             maxOf(1, settings.missedAlarmGraceMinutes).toLong())
-        return targets(now).filter { target ->
+        // One second past the grace, because nextOccurrence wants a moment
+        // strictly after the one it is given: looking back exactly `grace`
+        // would make the inclusive upper bound below unreachable.
+        return targets(now.minus(grace).minusSeconds(1)).filter { target ->
             if (fired[target.alarm.id] == target.targetAt) {
                 false
             } else {

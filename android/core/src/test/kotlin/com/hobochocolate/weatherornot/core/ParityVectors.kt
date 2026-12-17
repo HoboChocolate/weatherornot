@@ -78,6 +78,34 @@ object ParityVectors {
     /** One stopwatch lap. */
     data class L(val advance: Double, val a: Double?, val b: Double?)
 
+    /** An alarm as a ringing case sets it up. */
+    data class A3(val id: String, val hour: Int, val minute: Int,
+                  val days: List<Int>, val dates: List<String>,
+                  val enabled: Boolean, val snowAware: Boolean,
+                  val earlyOffset: Int, val label: String)
+
+    /** A moment, and which alarms Python said were ringing at it. */
+    data class S(val now: String, val dueIds: List<String>)
+
+    /** Does it actually go off? */
+    data class R(val label: String, val alarms: List<A3>,
+                 val graceMinutes: Int, val windowStartHour: Int,
+                 val checkLeadMinutes: Int, val snowThresholdInches: Double,
+                 val scaleWithSeverity: Boolean,
+                 val decisionSeverity: String?, val decisionTrigger: Boolean,
+                 val decisionExtra: Int, val decisionNotedAt: String?,
+                 val steps: List<S>)
+
+    /** One step of an alarm tone: hertz (0 is silence) and seconds. */
+    data class P(val hz: Double, val seconds: Double)
+
+    /** An alarm tone, as the Python defines it. */
+    data class N(val key: String, val label: String, val note: String,
+                 val pattern: List<P>, val steps: Int, val cycleSeconds: Double)
+
+    /** A raw Open-Meteo response and the samples Python read out of it. */
+    data class W(val label: String, val json: String, val samples: List<H>)
+
     val moon: List<M> = listOf(
         M("2026-12-01T06:08:00", 0.50163, "Last quarter", false),
         M("2026-12-09T00:51:00", 2e-06, "New moon", false),
@@ -407,5 +435,98 @@ object ParityVectors {
         L(6.0, 6.0, 20.0),
         L(4.0, 4.0, 24.0),
         L(0.0, 4.0, 2.0)
+    )
+
+    val ringing: List<R> = listOf(
+        R(
+            "a plain alarm",
+            listOf(A3("plain", 6, 30, listOf(0, 1, 2, 3, 4), listOf(), true, false, 30, "Plain")),
+            45, 20, 120, 0.4, true,
+            null, false, 0, null,
+            listOf(S("2026-12-10T06:29:00", listOf()), S("2026-12-10T06:29:59", listOf()), S("2026-12-10T06:30:00", listOf("plain")), S("2026-12-10T06:30:01", listOf("plain")), S("2026-12-10T06:31:00", listOf("plain")), S("2026-12-10T06:40:00", listOf("plain")), S("2026-12-10T07:14:59", listOf("plain")), S("2026-12-10T07:15:00", listOf("plain")), S("2026-12-10T07:15:01", listOf()))
+        ),
+        R(
+            "a snow-aware alarm on a clear night",
+            listOf(A3("work", 6, 30, listOf(0, 1, 2, 3, 4), listOf(), true, true, 30, "Work")),
+            45, 20, 120, 0.4, true,
+            null, false, 0, null,
+            listOf(S("2026-12-10T06:29:59", listOf()), S("2026-12-10T06:30:00", listOf("work")), S("2026-12-10T06:35:00", listOf("work")), S("2026-12-10T07:15:01", listOf()))
+        ),
+        R(
+            "a snow-aware alarm on a snow morning",
+            listOf(A3("work", 6, 30, listOf(0, 1, 2, 3, 4), listOf(), true, true, 30, "Work")),
+            45, 20, 120, 0.4, true,
+            "heavy", true, 0, "2026-12-10T02:00:00",
+            listOf(S("2026-12-10T05:59:00", listOf()), S("2026-12-10T06:00:00", listOf("work")), S("2026-12-10T06:20:00", listOf("work")), S("2026-12-10T06:45:00", listOf("work")), S("2026-12-10T06:46:00", listOf()), S("2026-12-10T06:50:00", listOf()))
+        ),
+        R(
+            "a disabled alarm never rings",
+            listOf(A3("plain", 6, 30, listOf(0, 1, 2, 3, 4), listOf(), false, false, 30, "Plain")),
+            45, 20, 120, 0.4, true,
+            null, false, 0, null,
+            listOf(S("2026-12-10T06:30:00", listOf()), S("2026-12-10T06:35:00", listOf()))
+        ),
+        R(
+            "a shorter grace period",
+            listOf(A3("plain", 6, 30, listOf(0, 1, 2, 3, 4), listOf(), true, false, 30, "Plain")),
+            5, 20, 120, 0.4, true,
+            null, false, 0, null,
+            listOf(S("2026-12-10T06:30:00", listOf("plain")), S("2026-12-10T06:34:59", listOf("plain")), S("2026-12-10T06:35:00", listOf("plain")), S("2026-12-10T06:35:01", listOf()))
+        ),
+        R(
+            "late at night, tomorrow's alarm stays put",
+            listOf(A3("plain", 6, 30, listOf(0, 1, 2, 3, 4), listOf(), true, false, 30, "Plain")),
+            45, 20, 120, 0.4, true,
+            null, false, 0, null,
+            listOf(S("2026-12-10T23:50:00", listOf()), S("2026-12-11T00:10:00", listOf()))
+        ),
+        R(
+            "a one-off date",
+            listOf(A3("trip", 4, 0, listOf(), listOf("2026-12-24"), true, false, 30, "Airport")),
+            45, 20, 120, 0.4, true,
+            null, false, 0, null,
+            listOf(S("2026-12-24T03:59:00", listOf()), S("2026-12-24T04:00:00", listOf("trip")), S("2026-12-24T04:30:00", listOf("trip")), S("2026-12-24T05:00:00", listOf()))
+        )
+    )
+
+    val tones: List<N> = listOf(
+        N("chime", "Chime", "Two tones, insistent", listOf(P(880.0, 0.18), P(0.0, 0.07), P(1174.7, 0.18), P(0.0, 0.07), P(880.0, 0.18), P(0.0, 0.07), P(1174.7, 0.18), P(0.0, 0.85)), 8, 1.78),
+        N("beep", "Beep", "Classic digital clock", listOf(P(1046.5, 0.1), P(0.0, 0.1), P(1046.5, 0.1), P(0.0, 0.1), P(1046.5, 0.1), P(0.0, 0.1), P(1046.5, 0.1), P(0.0, 0.1), P(0.0, 0.7)), 9, 1.5),
+        N("bells", "Bells", "Falling three-note phrase", listOf(P(1318.5, 0.3), P(0.0, 0.05), P(1046.5, 0.3), P(0.0, 0.05), P(880.0, 0.45), P(0.0, 0.9)), 6, 2.05),
+        N("pulse", "Pulse", "Low and urgent", listOf(P(440.0, 0.14), P(466.2, 0.14), P(440.0, 0.14), P(466.2, 0.14), P(440.0, 0.14), P(466.2, 0.14), P(0.0, 0.6)), 7, 1.44),
+        N("sunrise", "Sunrise", "Gentle, climbing - best with a fade", listOf(P(523.3, 0.26), P(659.3, 0.26), P(784.0, 0.26), P(1046.5, 0.4), P(0.0, 1.3)), 5, 2.48)
+    )
+
+    val payloads: List<W> = listOf(
+        W(
+            "metric defaults",
+            "{\"hourly\":{\"precipitation\":[0.0,0.3,0.5,0.2],\"snow_depth\":[0.04,0.0435,0.0491,0.0512],\"snowfall\":[0.0,0.35,0.56,0.21],\"temperature_2m\":[-3.4,-4.1,-4.8,-5.2],\"time\":[\"2026-12-16T22:00\",\"2026-12-16T23:00\",\"2026-12-17T00:00\",\"2026-12-17T01:00\"],\"weather_code\":[3,71,73,71]},\"hourly_units\":{\"precipitation\":\"mm\",\"snow_depth\":\"m\",\"snowfall\":\"cm\",\"temperature_2m\":\"\\u00b0C\"}}",
+            listOf(H("2026-12-16T22:00:00", -3.4, 0.0, 0.0, 4.0, 3), H("2026-12-16T23:00:00", -4.1, 0.3, 0.35, 4.35, 71), H("2026-12-17T00:00:00", -4.8, 0.5, 0.56, 4.91, 73), H("2026-12-17T01:00:00", -5.2, 0.2, 0.21, 5.12, 71))
+        ),
+        W(
+            "imperial units",
+            "{\"hourly\":{\"precipitation\":[0.0,0.012],\"snow_depth\":[1.6,1.74],\"snowfall\":[0.0,0.14],\"temperature_2m\":[25.9,24.4],\"time\":[\"2026-12-16T22:00\",\"2026-12-16T23:00\"],\"weather_code\":[3,73]},\"hourly_units\":{\"precipitation\":\"inch\",\"snow_depth\":\"inch\",\"snowfall\":\"inch\",\"temperature_2m\":\"\\u00b0F\"}}",
+            listOf(H("2026-12-16T22:00:00", -3.388889, 0.0, 0.0, 4.064, 3), H("2026-12-16T23:00:00", -4.222222, 0.3048, 0.3556, 4.4196, 73))
+        ),
+        W(
+            "short columns are padded, not shifted",
+            "{\"hourly\":{\"snowfall\":[0.5],\"temperature_2m\":[-3.4,-4.1],\"time\":[\"2026-12-16T22:00\",\"2026-12-16T23:00\",\"2026-12-17T00:00\"],\"weather_code\":[71]},\"hourly_units\":{\"snowfall\":\"cm\",\"temperature_2m\":\"\\u00b0C\"}}",
+            listOf(H("2026-12-16T22:00:00", -3.4, null, 0.5, null, 71), H("2026-12-16T23:00:00", -4.1, null, null, null, null), H("2026-12-17T00:00:00", null, null, null, null, null))
+        ),
+        W(
+            "nulls scattered through",
+            "{\"hourly\":{\"precipitation\":[0.1,null,0.3],\"snow_depth\":[null,0.05,null],\"snowfall\":[null,null,null],\"temperature_2m\":[null,-4.1,null],\"time\":[\"2026-12-16T22:00\",\"2026-12-16T23:00\",\"2026-12-17T00:00\"],\"weather_code\":[null,73,3]},\"hourly_units\":{\"precipitation\":\"mm\",\"snow_depth\":\"m\",\"snowfall\":\"cm\",\"temperature_2m\":\"\\u00b0C\"}}",
+            listOf(H("2026-12-16T22:00:00", null, 0.1, null, null, null), H("2026-12-16T23:00:00", -4.1, null, null, 5.0, 73), H("2026-12-17T00:00:00", null, 0.3, null, null, 3))
+        ),
+        W(
+            "a timestamp with seconds on it",
+            "{\"hourly\":{\"snowfall\":[0.0,1.2],\"temperature_2m\":[-3.0,-3.5],\"time\":[\"2026-12-16T22:00:00\",\"2026-12-16T23:00:00\"],\"weather_code\":[3,75]},\"hourly_units\":{\"snowfall\":\"cm\",\"temperature_2m\":\"\\u00b0C\"}}",
+            listOf(H("2026-12-16T22:00:00", -3.0, null, 0.0, null, 3), H("2026-12-16T23:00:00", -3.5, null, 1.2, null, 75))
+        ),
+        W(
+            "no units block at all",
+            "{\"hourly\":{\"precipitation\":[0.4],\"snow_depth\":[0.07],\"snowfall\":[0.8],\"temperature_2m\":[-6.0],\"time\":[\"2026-12-16T22:00\"],\"weather_code\":[73]}}",
+            listOf(H("2026-12-16T22:00:00", -6.0, 0.4, 0.8, 0.07, 73))
+        )
     )
 }

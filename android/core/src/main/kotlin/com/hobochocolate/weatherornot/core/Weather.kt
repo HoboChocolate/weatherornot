@@ -6,14 +6,16 @@ import java.util.Locale
 /**
  * Weather models and unit handling - ported from `desktop/core/weather.py`.
  *
- * The transport is deliberately *not* ported. Every Android project already
- * has an opinion about HTTP and JSON (OkHttp, Retrofit, kotlinx-
- * serialization), and a hand-rolled client here would only be in the way.
- * What is worth porting is everything after the bytes arrive: the unit
- * normalisation, the code tables, and the shape the rules expect.
+ * HTTP is deliberately *not* ported - the app module owns the connection,
+ * because that is the part Android has opinions about. Everything after
+ * the bytes arrive *is* ported, decoding included: the unit normalisation,
+ * the code tables, the shape the rules expect, and now [OpenMeteo.decodeHourly].
  *
- * So: decode the response however the app likes, fill in [HourlyPayload],
- * and hand it to [OpenMeteo.toSamples].
+ * Decoding moved in here after the browser port was written. It is exactly
+ * the kind of code that goes wrong quietly in a port - a unit read from
+ * the wrong place, a short column shifting the series by an hour, a
+ * timestamp parsed as UTC - and down here it is covered by the conformance
+ * suite, which runs the same raw responses through all three builds.
  */
 
 /** What it's doing outside right now. */
@@ -201,6 +203,69 @@ object OpenMeteo {
         "forecast_hours=$forecastHours",
         "timezone=$timezone",
     ).joinToString("&")
+
+    /**
+     * Read a raw Open-Meteo response into a payload.
+     *
+     * Short columns are left short; [toSamples] pads them. A response with
+     * no `hourly.time` comes back with no times, which the caller should
+     * treat as a failed fetch rather than as a clear night.
+     */
+    fun decodeHourly(text: String?): HourlyPayload {
+        val root = Json.asObject(Json.parseOrNull(text))
+        val hourly = Json.asObject(root["hourly"])
+        val units = Json.asObject(root["hourly_units"])
+
+        fun doubles(key: String): List<Double?> =
+            Json.asList(hourly[key]).map { Json.asDouble(it) }
+
+        return HourlyPayload(
+            times = Json.asList(hourly["time"]).mapNotNull { Json.asString(it) },
+            temperatureC = doubles("temperature_2m"),
+            precipitation = doubles("precipitation"),
+            snowfall = doubles("snowfall"),
+            snowDepth = doubles("snow_depth"),
+            weatherCode = Json.asList(hourly["weather_code"]).map { Json.asInt(it) },
+            units = units.entries
+                .mapNotNull { (key, value) ->
+                    Json.asString(value)?.let { key to it }
+                }.toMap(),
+        )
+    }
+
+    /** Read the `current` block of a response into [Conditions]. */
+    fun decodeCurrent(text: String?): Conditions {
+        val root = Json.asObject(Json.parseOrNull(text))
+        val current = Json.asObject(root["current"])
+        if (current.isEmpty()) {
+            return Conditions(error = "No current conditions in the response")
+        }
+        val units = Json.asObject(root["current_units"])
+        fun unit(key: String) = Json.asString(units[key])
+
+        return Conditions(
+            temperatureC = Units.toCelsius(
+                Json.asDouble(current["temperature_2m"]), unit("temperature_2m")),
+            feelsLikeC = Units.toCelsius(
+                Json.asDouble(current["apparent_temperature"]),
+                unit("apparent_temperature")),
+            windKph = Units.toKph(
+                Json.asDouble(current["wind_speed_10m"]), unit("wind_speed_10m")),
+            precipitationMm = Units.toMm(
+                Json.asDouble(current["precipitation"]), unit("precipitation")),
+            snowfallCm = Units.toCm(
+                Json.asDouble(current["snowfall"]), unit("snowfall")),
+            weatherCode = Json.asInt(current["weather_code"]),
+            // Open-Meteo sends is_day as 1 or 0. Absent means assume day,
+            // which only affects which picture gets drawn.
+            isDay = Json.asInt(current["is_day"])?.let { it != 0 } ?: true,
+            observedAt = parseTimestamp(Json.asString(current["time"])),
+        )
+    }
+
+    /** Decode and turn into samples in one go. */
+    fun samplesFrom(text: String?): List<Decide.HourSample> =
+        toSamples(decodeHourly(text))
 
     /** Turn a decoded payload into the samples the rules expect. */
     fun toSamples(payload: HourlyPayload): List<Decide.HourSample> {

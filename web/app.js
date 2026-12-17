@@ -476,20 +476,19 @@
     box.appendChild(grid);
   }
 
-  var TONES = [['chime', 'Chime'], ['beep', 'Beep'], ['bells', 'Bells'],
-               ['pulse', 'Pulse'], ['sunrise', 'Sunrise']];
-
   function drawTones() {
     var box = $('toneChips');
     clear(box);
-    TONES.forEach(function (spec) {
-      var chip = make('button', 'chip' + (editing.sound === spec[0] ? ' is-on' : ''),
-        spec[1]);
+    R.tones.ORDER.forEach(function (key) {
+      var spec = R.tones.get(key);
+      var chip = make('button', 'chip' + (editing.sound === key ? ' is-on' : ''),
+        spec.label);
       chip.type = 'button';
+      chip.title = spec.note;
       on(chip, 'click', function () {
-        editing.sound = spec[0];
+        editing.sound = key;
         drawTones();
-        preview(spec[0]);
+        preview(key);
       });
       box.appendChild(chip);
     });
@@ -777,8 +776,10 @@
       });
     segment($('unitSeg'), [['Inches', false], ['cm', true]], S.metric,
       function (value) { S.metric = value; writeStore(); drawSettings(); drawArt(); });
-    segment($('fadeSeg'), [['Off', 0], ['15 s', 15], ['30 s', 30], ['1 min', 60]],
-      S.fadeSeconds, function (value) {
+    segment($('fadeSeg'), R.tones.FADE_CHOICES.map(function (seconds) {
+      return [seconds === 0 ? 'Off' : seconds === 60 ? '1 min' : seconds + ' s',
+              seconds];
+    }), S.fadeSeconds, function (value) {
         S.fadeSeconds = value; writeStore(); drawSettings();
       });
 
@@ -1129,18 +1130,12 @@
 
   // =================================================================== sound
   //
-  // The tone patterns are the same (frequency, seconds) lists as
-  // desktop/core/alarmsound.py. The fade is an even-in-dB ramp, which is
-  // what makes it sound like a steady climb rather than a jump at the end.
+  // The patterns and the fade shape come from rules.js, which is the port
+  // of desktop/core/alarmsound.py, and the conformance suite holds them to
+  // the Python's. They used to be written out again here and had quietly
+  // drifted: different notes, different rhythm, same five names. Only the
+  // playing is this file's business.
 
-  var TONE_PATTERNS = {
-    chime: [[880, .18], [0, .07], [1175, .18], [0, .07], [1319, .3], [0, .5]],
-    beep: [[1000, .12], [0, .12], [1000, .12], [0, .64]],
-    bells: [[660, .25], [880, .25], [660, .25], [0, .45]],
-    pulse: [[520, .09], [0, .05], [520, .09], [0, .05], [520, .09], [0, .63]],
-    sunrise: [[392, .4], [494, .4], [587, .4], [784, .5], [0, .5]]
-  };
-  var FADE_FLOOR = 0.05;
 
   var audio = null, ringingNode = null, ringStartedAt = 0, ringTone = 'chime',
       ringFade = 0, ringTimer = null;
@@ -1158,7 +1153,7 @@
   function playPattern(tone, gainValue) {
     var context = unlockAudio();
     if (!context) return 0;
-    var pattern = TONE_PATTERNS[tone] || TONE_PATTERNS.chime;
+    var pattern = R.tones.get(tone).pattern;
     var at = context.currentTime;
     var master = context.createGain();
     master.gain.value = gainValue;
@@ -1203,8 +1198,7 @@
     var elapsed = (Date.now() - ringStartedAt) / 1000;
     var level = 1;
     if (ringFade > 0 && elapsed < ringFade) {
-      /* Exponential, so each second sounds like the same step up. */
-      level = FADE_FLOOR * Math.pow(1 / FADE_FLOOR, elapsed / ringFade);
+      level = R.tones.fadeVolume(1, elapsed / ringFade);
     }
     var length = playPattern(ringTone, (S.volume / 100) * level * 0.85);
     ringTimer = window.setTimeout(loopRing, Math.max(400, length * 1000));

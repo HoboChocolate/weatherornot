@@ -212,6 +212,96 @@ function stopwatch() {
   check('stopwatch slowest lap', summary.b, worst);
 }
 
+function ringing() {
+  for (const c of vectors.ringing) {
+    const settings = {
+      snowThresholdInches: c.snowThresholdInches,
+      iceTriggersAlone: true,
+      scaleWithSeverity: c.scaleWithSeverity,
+      wakeEarlyOnDataFailure: false,
+      windowStartHour: c.windowStartHour,
+      checkLeadMinutes: c.checkLeadMinutes,
+      recheckEveryMinutes: 20,
+      missedAlarmGraceMinutes: c.graceMinutes
+    };
+    const list = c.alarms.map((a) => Rules.makeAlarm({
+      id: a.id, label: a.label, hour: a.hour, minute: a.minute,
+      days: a.days, dates: a.dates, enabled: a.enabled,
+      snowAware: a.snowAware, earlyOffsetMinutes: a.earlyOffset
+    }));
+    const engine = new Rules.Engine(settings, list);
+
+    if (c.decisionSeverity !== null && c.decisionNotedAt !== null) {
+      const at = local(c.decisionNotedAt);
+      const window = engine.forecastWindow(at);
+      if (window) {
+        engine.noteDecision({
+          trigger: c.decisionTrigger, severity: c.decisionSeverity,
+          extraMinutes: c.decisionExtra, reasons: ['vector'],
+          dataOk: true, headline: 'vector'
+        }, window);
+      }
+    }
+
+    for (const step of c.steps) {
+      const ids = engine.due(local(step.now)).map((t) => t.alarm.id);
+      check(`ringing [${c.label}] @ ${step.now}`,
+        step.dueIds.join(','), ids.join(','));
+    }
+  }
+}
+
+function tones() {
+  for (const c of vectors.tones) {
+    const t = Rules.tones.ALL[c.key];
+    const where = `tone [${c.key}]`;
+    if (!t) { check(`${where} exists`, true, false); continue; }
+    check(`${where} label`, c.label, t.label);
+    check(`${where} note`, c.note, t.note);
+    check(`${where} step count`, c.steps, t.pattern.length);
+    checkNear(`${where} cycleSeconds`, c.cycleSeconds,
+      Rules.tones.cycleSeconds(c.key), 1e-6);
+    c.pattern.forEach(([hz, seconds], index) => {
+      const step = t.pattern[index] || [-1, -1];
+      checkNear(`${where} step[${index}] hz`, hz, step[0], 1e-6);
+      checkNear(`${where} step[${index}] seconds`, seconds, step[1], 1e-6);
+    });
+  }
+  check('every tone in the vectors is in the order list',
+    vectors.tones.length, Rules.tones.ORDER.length);
+  check('the default tone is one of them', true,
+    Object.prototype.hasOwnProperty.call(Rules.tones.ALL, Rules.tones.DEFAULT_KEY));
+}
+
+function payloads() {
+  for (const c of vectors.payloads) {
+    const samples = Rules.weather.samplesFrom(c.json);
+    const where = `payload [${c.label}]`;
+    check(`${where} sample count`, c.samples.length, samples.length);
+    c.samples.forEach((expected, index) => {
+      const actual = samples[index];
+      check(`${where} [${index}] time`, expected.time, stamp(actual && actual.time));
+      for (const [field, key] of [['tempC', 'temperatureC'],
+                                  ['precipMm', 'precipitationMm'],
+                                  ['snowCm', 'snowfallCm'],
+                                  ['depthCm', 'snowDepthCm']]) {
+        const want = expected[field];
+        const got = actual ? actual[key] : null;
+        checks++;
+        const agree = (want === null && (got === null || got === undefined)) ||
+          (want !== null && got !== null && got !== undefined &&
+           Math.abs(want - got) <= 1e-6);
+        if (!agree) {
+          failures.push(`${where} [${index}] ${field}` +
+            `\n      expected: ${want}\n      actual:   ${got}`);
+        }
+      }
+      check(`${where} [${index}] code`, expected.code,
+        actual && actual.weatherCode !== undefined ? actual.weatherCode : null);
+    });
+  }
+}
+
 /* Not parity - things with no Python equivalent, or that the browser build
  * needs and the desktop does not. */
 function browserOnly() {
@@ -273,6 +363,22 @@ function browserOnly() {
   check('no code at all', 'unknown', Rules.weather.artFor(null));
   check('code description', 'Heavy snow', Rules.weather.describeCode(75));
 
+  // The fade climbs in equal steps by ear, and starts at the floor.
+  checkNear('fade starts at the floor', Rules.tones.FADE_FLOOR,
+    Rules.tones.fadeVolume(1, 0), 1e-9);
+  checkNear('fade ends at full', 1, Rules.tones.fadeVolume(1, 1), 1e-9);
+  check('fade is clamped below', true, Rules.tones.fadeVolume(1, -5) > 0);
+  check('fade is clamped above', 1, Rules.tones.fadeVolume(1, 9));
+  const halfway = Rules.tones.fadeVolume(1, 0.5);
+  check('halfway is louder than the floor', true, halfway > Rules.tones.FADE_FLOOR);
+  check('halfway is quieter than full', true, halfway < 1);
+  check('fade choices', '0,15,30,60', Rules.tones.FADE_CHOICES.join(','));
+
+  // Decoding rubbish must not look like a clear night.
+  check('garbage decodes to nothing', 0, Rules.weather.samplesFrom('not json').length);
+  check('empty decodes to nothing', 0, Rules.weather.samplesFrom('{}').length);
+  check('no current block', false, Rules.weather.decodeCurrent('{}').ok);
+
   // Moon shape, which the badge draws.
   check('moon outline is null at new', null,
     Rules.moon.outline(0, 0, 10, 0, true));
@@ -289,7 +395,9 @@ function browserOnly() {
 const groups = [
   ['moon', moon], ['decisions', decisions], ['alarms', alarms],
   ['engine', engines], ['durations', durations], ['countdown', countdown],
-  ['stopwatch', stopwatch], ['browser-only', browserOnly]
+  ['stopwatch', stopwatch], ['ringing', ringing], ['tones', tones],
+  ['payloads', payloads],
+  ['browser-only', browserOnly]
 ];
 
 console.log('Weather Or Not - JavaScript conformance against the Python reference');

@@ -175,11 +175,27 @@ class Engine:
 
     # -- ringing ------------------------------------------------------------
     def due(self, now: Optional[datetime] = None) -> List[Target]:
-        """Alarms that should be ringing right now."""
+        """Alarms that should be ringing right now.
+
+        Note the look-back. ``Alarm.next_occurrence`` only ever returns a
+        moment strictly in the future, so a target even a fraction of a
+        second old is invisible to it. Asking for targets as of
+        ``now - grace`` is what lets this see an alarm whose time has just
+        arrived, or arrived while the machine was asleep.
+
+        Without that, the only alarms that ever rang were snow-aware ones
+        on a snow morning -- those have a target_at pushed earlier than
+        next_occurrence, so they sat in a real window. A plain alarm's
+        target_at *is* next_occurrence, which is always in the future, so
+        it was never due at any moment whatsoever.
+        """
         now = now or datetime.now()
         grace = timedelta(minutes=max(1, self.settings.missed_alarm_grace_minutes))
         ringing = []
-        for target in self.targets(now):
+        # One second past the grace, because next_occurrence wants a moment
+        # strictly after the one it is given: looking back exactly `grace`
+        # would make the inclusive upper bound below unreachable.
+        for target in self.targets(now - grace - timedelta(seconds=1)):
             if self._fired.get(target.alarm.id) == target.target_at:
                 continue
             if target.target_at <= now <= target.target_at + grace:

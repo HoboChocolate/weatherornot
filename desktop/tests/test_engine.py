@@ -188,6 +188,65 @@ class Ringing(unittest.TestCase):
         due = self.engine.due(datetime(2026, 12, 10, 6, 20))
         self.assertEqual([t.alarm.id for t in due], ["work"])
 
+    def test_a_plain_alarm_rings_at_its_time(self):
+        """The plainest case there is, and for a long time it never worked.
+
+        next_occurrence only ever returns a moment in the future, so a
+        plain alarm's target_at was always ahead of now and due() was
+        empty at every instant. The Ringing tests all set up a snow
+        decision first, which moves target_at earlier and hides it.
+        """
+        engine = build([
+            Alarm(id="plain", label="Plain", hour=6, minute=30,
+                  days=list(WEEKDAYS), snow_aware=False),
+        ])
+        at = datetime(2026, 12, 10, 6, 30)
+        self.assertEqual([t.alarm.id for t in engine.due(at)], ["plain"])
+        self.assertEqual(engine.due(at - timedelta(seconds=1)), [])
+
+    def test_a_plain_alarm_is_still_due_a_few_minutes_late(self):
+        engine = build([
+            Alarm(id="plain", hour=6, minute=30, days=list(WEEKDAYS),
+                  snow_aware=False),
+        ])
+        at = datetime(2026, 12, 10, 6, 30)
+        for minutes in (1, 5, 20, 44):
+            self.assertEqual(
+                [t.alarm.id for t in engine.due(at + timedelta(minutes=minutes))],
+                ["plain"], "should still be due %d min late" % minutes)
+        self.assertEqual(engine.due(at + timedelta(minutes=46)), [])
+
+    def test_a_plain_alarm_only_rings_once(self):
+        engine = build([
+            Alarm(id="plain", hour=6, minute=30, days=list(WEEKDAYS),
+                  snow_aware=False),
+        ])
+        at = datetime(2026, 12, 10, 6, 30)
+        engine.mark_fired(engine.due(at)[0])
+        self.assertEqual(engine.due(at), [])
+        self.assertEqual(engine.due(at + timedelta(minutes=10)), [])
+
+    def test_a_snow_aware_alarm_on_a_clear_night_still_rings(self):
+        """No decision, or a clear one, means target_at == normal_at."""
+        engine = build([
+            Alarm(id="work", hour=6, minute=30, days=list(WEEKDAYS),
+                  snow_aware=True, early_offset_minutes=30),
+        ])
+        at = datetime(2026, 12, 10, 6, 30)
+        self.assertEqual([t.alarm.id for t in engine.due(at)], ["work"])
+        self.assertEqual(engine.due(datetime(2026, 12, 10, 6, 0)), [])
+
+    def test_looking_back_does_not_ring_tomorrow_early(self):
+        """The look-back must not pull the next day's alarm into view."""
+        engine = build([
+            Alarm(id="plain", hour=6, minute=30, days=list(WEEKDAYS),
+                  snow_aware=False),
+        ])
+        # Late on Thursday: tomorrow's 6:30 is the next occurrence, and
+        # nothing should be due.
+        self.assertEqual(engine.due(datetime(2026, 12, 10, 23, 50)), [])
+        self.assertEqual(engine.due(datetime(2026, 12, 11, 0, 10)), [])
+
     def test_snooze_comes_back(self):
         at_six = datetime(2026, 12, 10, 6, 0)
         until = self.engine.snooze("work", 9, at_six)
