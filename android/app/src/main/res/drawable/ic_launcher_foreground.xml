@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A clock face with a snowflake where the hands meet. Drawn in the
-     safe zone: an adaptive icon can be masked to a circle, a squircle or
-     anything else, and only the middle 66dp of the 108dp is guaranteed. -->
+<!-- A clock face with a snowflake where the hands meet, the same drawing
+     as the 512px store icon so the launcher and the Play page match.
+     Centred in the safe zone: an adaptive icon can be masked to a circle,
+     a squircle or anything else, and only the middle 66dp of the 108dp is
+     guaranteed. An earlier version had a snow drift along the bottom,
+     which the mask cut into a floating white lump.
+
+     The barbs branch outward along each arm. Pointing them inward from
+     the tip draws six arrowheads, which is what the first version was. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -9,43 +15,30 @@
     android:viewportHeight="108">
 
     <path
-        android:fillColor="#4FB3F0"
-        android:pathData="M54,30 m-23,0 a23,23 0 1,0 46,0 a23,23 0 1,0 -46,0"
-        android:fillAlpha="0" />
+        android:strokeColor="#4FB3F0"
+        android:strokeWidth="4.3"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:pathData="M54.0,55.0 m-26.0,0 a26.0,26.0 0 1,0 52.0,0 a26.0,26.0 0 1,0 -52.0,0" />
 
-    <!-- the ring -->
     <path
         android:strokeColor="#4FB3F0"
-        android:strokeWidth="5"
-        android:fillColor="#00000000"
-        android:pathData="M54,30 m-22,0 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0"
-        android:strokeLineCap="round" />
-
-    <!-- the two bells -->
-    <path
-        android:strokeColor="#4FB3F0"
-        android:strokeWidth="5"
+        android:strokeWidth="4.3"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
-        android:pathData="M38,13 L32,7 M70,13 L76,7" />
+        android:pathData="M37.1 38.1 L28.3 29.3 M70.9 38.1 L79.7 29.3" />
 
-    <!-- a snowflake instead of hands -->
     <path
         android:strokeColor="#EAF4FB"
-        android:strokeWidth="3.4"
+        android:strokeWidth="2.5"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
-        android:pathData="M54,18 L54,42 M43.6,24 L64.4,36 M43.6,36 L64.4,24" />
+        android:pathData="M54.0 55.0 L54.0 71.6 M54.0 55.0 L39.6 63.3 M54.0 55.0 L39.6 46.7 M54.0 55.0 L54.0 38.4 M54.0 55.0 L68.4 46.7 M54.0 55.0 L68.4 63.3" />
+
     <path
         android:strokeColor="#EAF4FB"
-        android:strokeWidth="3"
+        android:strokeWidth="2.5"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
-        android:pathData="M54,22 L50.4,25.5 M54,22 L57.6,25.5 M54,38 L50.4,34.5 M54,38 L57.6,34.5" />
-
-    <!-- a drift along the bottom of the safe zone -->
-    <path
-        android:fillColor="#EAF4FB"
-        android:pathData="M28,70 q8,-6 16,-2 q7,3 14,-1 q8,-5 16,1 q4,2 6,2 l0,8 l-58,0 z"
-        android:fillAlpha="0.9" />
+        android:pathData="M54.0 62.0 L57.2 64.9 M54.0 62.0 L50.8 64.9 M54.0 67.0 L56.3 69.1 M54.0 67.0 L51.7 69.1 M47.9 58.5 L47.0 62.7 M47.9 58.5 L43.8 57.2 M43.6 61.0 L43.0 64.1 M43.6 61.0 L40.6 60.0 M47.9 51.5 L43.8 52.8 M47.9 51.5 L47.0 47.3 M43.6 49.0 L40.6 50.0 M43.6 49.0 L43.0 45.9 M54.0 48.0 L50.8 45.1 M54.0 48.0 L57.2 45.1 M54.0 43.0 L51.7 40.9 M54.0 43.0 L56.3 40.9 M60.1 51.5 L61.0 47.3 M60.1 51.5 L64.2 52.8 M64.4 49.0 L65.0 45.9 M64.4 49.0 L67.4 50.0 M60.1 58.5 L64.2 57.2 M60.1 58.5 L61.0 62.7 M64.4 61.0 L67.4 60.0 M64.4 61.0 L65.0 64.1" />
 </vector>
