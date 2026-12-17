@@ -9,10 +9,11 @@ The Kotlin port of `desktop/core`, and the Android app built on it.
 > actually goes off. Run `./run-parity.sh`; it takes a few seconds and
 > needs no Android SDK.
 >
-> **`:app` — written, not yet built.** Every screen, the alarm
-> scheduling, the ringing, the sound. It was written without an Android
-> SDK to hand, so the first build in Android Studio will almost certainly
-> turn up something. Open the `android` folder, let it sync, and run it.
+> **`:app` — compiles, not yet run.** Every screen, the alarm
+> scheduling, the ringing, the sound. CI builds the debug APK and runs
+> its unit tests on every push. Nobody has watched it wake anyone up
+> yet: open the `android` folder in Android Studio, run it on a phone,
+> and set an alarm for two minutes' time.
 
 ## Two modules
 

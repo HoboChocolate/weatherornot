@@ -5,13 +5,14 @@
 # only as long as someone remembered to run the suites by hand. This makes
 # it the machine's job.
 #
-# Four checks, and the last is the one that really matters:
+# Five checks, and the last is the one that really matters:
 #   1. the Python reference suite
 #   2. the Kotlin conformance suite
 #   3. the JavaScript conformance suite
-#   4. that the conformance vectors are still what the Python would generate
+#   4. that the Android app still compiles and its unit tests pass
+#   5. that the conformance vectors are still what the Python would generate
 #
-# Without 4, someone can change a rule in the Python, leave the committed
+# Without 5, someone can change a rule in the Python, leave the committed
 # vectors stale, and the ports keep passing against yesterday's answers.
 
 name: tests
@@ -101,10 +102,8 @@ jobs:
   app:
     name: Android app compiles
     runs-on: ubuntu-latest
-    # Advisory for now. The app module was written without an Android SDK
-    # to hand, so until it has built clean in Android Studio once, a red
-    # mark here should not block anything. Flip this off when it does.
-    continue-on-error: true
+    # No longer advisory: it goes green, so a red mark here means
+    # something broke.
     steps:
       - uses: actions/checkout@v4
 

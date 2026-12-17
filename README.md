@@ -48,7 +48,7 @@ translation rather than a fresh design.
 |----------|-------|
 | Linux desktop (Python/Tk) | working — `desktop/` |
 | Browser | working — `web/`, live at [hobochocolate.com/weatherornot](https://hobochocolate.com/weatherornot) |
-| Android | logic ported to Kotlin and passing conformance, app not built yet — `android/` |
+| Android | app built and compiling in CI, not yet run on a phone — `android/` |
 | iOS | planned — needs iOS 26 (AlarmKit) plus a small push server |
 
 The Python in `desktop/` is the reference implementation. Both ports are
