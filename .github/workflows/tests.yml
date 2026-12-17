@@ -125,12 +125,22 @@ jobs:
           MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -1)
           echo "Using $MANAGER"
           yes | "$MANAGER" --licenses > /dev/null 2>&1 || true
+          # Platform ids now carry a minor version (android-37.2), so
+          # match the dot: grepping for android-[0-9]+ reported
+          # "android-37" and then sdkmanager could not find it.
+          AVAILABLE=$("$MANAGER" --list < /dev/null 2>/dev/null \
+            | grep -oE 'platforms;android-[0-9]+(\.[0-9]+)?' | sort -uV)
           echo "--- platforms this SDK channel offers ---"
-          "$MANAGER" --list < /dev/null 2>/dev/null \
-            | grep -oE 'platforms;android-[0-9]+' | sort -uV | tail -6
+          echo "$AVAILABLE" | tail -8
           echo "-----------------------------------------"
-          "$MANAGER" "platforms;android-36" "build-tools;36.0.0" \
-            "platform-tools" < /dev/null
+          WANTED=$(echo "$AVAILABLE" | grep -E 'android-37(\.|$)' | tail -1)
+          if [ -z "$WANTED" ]; then
+            echo "No android-37 platform; falling back to the newest there is."
+            WANTED=$(echo "$AVAILABLE" | tail -1)
+          fi
+          echo "Installing $WANTED"
+          "$MANAGER" "$WANTED" "build-tools;36.0.0" "platform-tools" \
+            < /dev/null
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 

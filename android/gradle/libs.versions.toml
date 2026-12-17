@@ -3,9 +3,10 @@
 #
 # Current as of December 2026. AGP 9.5.0 is the stable release - 9.6 is
 # still alpha - and it names Gradle 9.6.0 (what the wrapper has), JDK 17
-# and build-tools 36.0.0 as its minimum and default. Play requires new
-# apps to target API 36 or higher; 37 and 38 exist, but 36 is the one
-# that is required and well-trodden.
+# and build-tools 36.0.0 as its minimum and default. Compose 1.12 needs
+# compiling against API 37, and Play requires targeting at least 36, so
+# those are the two numbers below - they are allowed to differ, and
+# here they have to.
 #
 # If Studio offers newer, take it: nothing here is pinned for a reason.
 
@@ -16,7 +17,7 @@ composeBom = "2026.08.00"
 coreKtx = "1.17.0"
 lifecycle = "2.9.4"
 activityCompose = "1.11.0"
-compileSdk = "36"
+compileSdk = "37"
 targetSdk = "36"
 minSdk = "26"
 
