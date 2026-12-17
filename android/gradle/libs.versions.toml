@@ -10,7 +10,7 @@
 # If Studio offers newer, take it: nothing here is pinned for a reason.
 
 [versions]
-agp = "9.6.0"
+agp = "9.5.0"
 kotlin = "2.5.0"
 composeBom = "2026.08.00"
 coreKtx = "1.17.0"
