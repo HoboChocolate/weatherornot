@@ -1,11 +1,11 @@
 # Versions in one place, so Android Studio's upgrade assistant can see them
 # and bump them together.
 #
-# Current as of December 2026: Gradle 9.6.0 (the wrapper), AGP 9.6.0, and
-# Kotlin 2.5.0 - which is AGP 9.6's own default Kotlin version, so the two
-# cannot drift apart by accident. Play requires new apps to target API 36
-# or higher; Android 17 (API 37) is out, and Compose needs it to compile
-# against, so compileSdk is 37 and targetSdk is 36.
+# Current as of December 2026. AGP 9.5.0 is the stable release - 9.6 is
+# still alpha - and it names Gradle 9.6.0 (what the wrapper has), JDK 17
+# and build-tools 36.0.0 as its minimum and default. Play requires new
+# apps to target API 36 or higher; 37 and 38 exist, but 36 is the one
+# that is required and well-trodden.
 #
 # If Studio offers newer, take it: nothing here is pinned for a reason.
 

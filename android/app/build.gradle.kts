@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    // No kotlin-android plugin: AGP 9 compiles Kotlin itself, and the new
+    // DSL refuses to load alongside the separate plugin. The Compose
+    // compiler plugin is still applied on its own, and takes its version
+    // from the catalog like everything else.
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -36,19 +39,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-
     buildFeatures {
         compose = true
-    }
-
-    sourceSets {
-        getByName("main") { java.srcDirs("src/main/kotlin") }
-        getByName("test") { java.srcDirs("src/test/kotlin") }
     }
 
     packaging {
