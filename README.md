@@ -10,7 +10,7 @@ Set your normal wake-up time once. Every night it checks the overnight
 forecast for where you are. Clear night: it stays quiet until your normal
 alarm. Snow or ice: it gets you up early, and tells you why.
 
-> Idea: Ryan. Project direction: Randolph J Johnson.
+> Idea: Ryan L Johnson. Project direction: Randolph J Johnson.
 > Code written by Claude (Anthropic).
 
 ![Four screens of Weather Or Not](docs/preview.svg)

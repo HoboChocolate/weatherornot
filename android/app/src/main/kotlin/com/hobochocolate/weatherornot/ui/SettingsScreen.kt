@@ -245,7 +245,7 @@ fun SettingsScreen(model: AppViewModel) {
             Text("Weather Or Not", style = Type.body,
                 fontWeight = FontWeight.SemiBold, color = ink.text)
             Hint("An alarm clock that wakes you earlier only when it snowed.")
-            Hint("Idea: Ryan. Direction: Randolph J Johnson. Code: Claude.")
+            Hint("Idea: Ryan L Johnson. Direction: Randolph J Johnson. Code: Claude.")
             Hint("The rules are the same ones the desktop and browser " +
                 "builds use, checked against the same conformance suite.")
             WideButton("Forget everything and start over") {

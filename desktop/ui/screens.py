@@ -1081,9 +1081,10 @@ class SettingsScreen(Screen):
                    fg_role="text_dim", bg_role="surface",
                    font=style.f.small(10), justify="left").pack(anchor="w")
         make_label(about, style,
-                   "Idea: Ryan.  Direction: Randolph J Johnson.  Code: Claude.",
+                   "Idea: Ryan L Johnson.  Direction: Randolph J Johnson.  "
+                   "Code: Claude.",
                    fg_role="text_faint", bg_role="surface",
-                   font=style.f.tiny(9), justify="left").pack(anchor="w", pady=(4, 0))
+                   font=style.f.tiny(9), wraplength=290, justify="left").pack(anchor="w", pady=(4, 0))
         make_label(about, style, "Settings: %s" % self.app.config_path,
                    fg_role="text_faint", bg_role="surface",
                    font=style.f.tiny(9), wraplength=290,

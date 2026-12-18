@@ -16,7 +16,7 @@ Desktop build for Linux. Standard library only: no pip install, no API key,
 no account. The interface is phone-shaped on purpose - it is the blueprint
 for the Android and iOS builds.
 
-Idea: Ryan. Project direction: Randolph J Johnson. Code: Claude.
+Idea: Ryan L Johnson. Project direction: Randolph J Johnson. Code: Claude.
 """
 
 from __future__ import annotations
